@@ -39,12 +39,16 @@ function leadingSilence(buffer) {
 }
 
 /**
+ * Loads the recordings needed for a range of notes, except those already loaded.
  * @param {number} from
  * @param {number} to
  */
 export async function loadSamples(from, to) {
     const loads = [];
-    for (let midi = from; midi <= to; midi += SAMPLE_STEP) {
+    for (let midi = from - from % SAMPLE_STEP; midi <= to; midi += SAMPLE_STEP) {
+        if (samples.has(midi)) {
+            continue;
+        }
         loads.push((async () => {
             const response = await fetch(sampleUrl(midi));
             if (!response.ok) {

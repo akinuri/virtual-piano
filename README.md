@@ -1,6 +1,6 @@
 # Virtual Piano
 
-A 61-key piano (C2 to C7) in the browser.
+A piano in the browser, with 37, 49, 61, 76 or 88 keys.
 
 ## Play
 
@@ -10,7 +10,7 @@ A 61-key piano (C2 to C7) in the browser.
 - **Sheet:** pick a song and press Play (or Space) and the notes light up on the sheet and the keys together. Click the sheet to jump, or use the mouse wheel to go note by note. Speed goes from 25% to 150%.
 - **Section:** drag across the sheet to mark one, and Play and Loop stay inside it. Drag its edges to resize it. Clear it with the button, Esc or a double-click outside it.
 - **Play along:** the sheet's keys are blue and yours are green, or red with a buzz if they don't match the sheet.
-- **Follow along:** the sheet waits at each note until you play it. It stays silent, so you only hear yourself.
+- **Follow along:** the sheet waits at each note until you play it. It stays silent, so you only hear yourself. Notes your keyboard doesn't have are skipped.
 
 ## Add a tune
 

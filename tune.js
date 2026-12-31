@@ -134,7 +134,7 @@ export function startTune(keyEls) {
             player.toggle();
         }
         sheet = createSheet(drawingEl, song.abc);
-        player = createPlayer(sheet.notes, sheet.duration, update);
+        player = createPlayer(sheet.notes, sheet.duration, update, (midi) => !keyEls.get(midi).classList.contains("disabled"));
         setSection(null);
         setLoop(loopEl.getAttribute("aria-pressed") === "true");
         setFollow(followEl.getAttribute("aria-pressed") === "true");
@@ -327,6 +327,14 @@ export function startTune(keyEls) {
         /** Call once the sounds are loaded. */
         enable() {
             playEl.disabled = false;
+        },
+
+        /** Call after the keys are replaced. */
+        keysChanged() {
+            if (player.playing && player.follow) {
+                player.seek(player.position); // what it waits for may be disabled now
+            }
+            draw();
         },
 
         /**

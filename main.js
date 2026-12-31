@@ -3,9 +3,19 @@ import { connectMidi } from "./midi.js";
 import { setupScroll } from "./scroll.js";
 import { startTune } from "./tune.js";
 
-const FIRST = 36; // C2
-const LAST = 96; // C7
-const WHITE_COUNT = 36;
+/**
+ * The usual keyboard sizes, by number of keys. Keys below `usable` are drawn, but disabled.
+ * @type {Record<string, { first: number, last: number, usable?: number }>}
+ */
+const KEYBOARDS = {
+    37: { first: 36, last: 84, usable: 48 }, // C3 to C6, drawn as 49 so the songs fit
+    49: { first: 36, last: 84 }, // C2 to C6
+    61: { first: 36, last: 96 }, // C2 to C7
+    76: { first: 28, last: 103 }, // E1 to G7
+    88: { first: 21, last: 108 }, // A0 to C8
+};
+const DEFAULT_SIZE = "61";
+const SIZE_KEY = "virtual-piano.keys";
 const BLACK_WIDTH = 0.58; // of a white key
 
 // Black key centre, relative to the line between its two white keys (as on a real keyboard).
@@ -13,13 +23,15 @@ const BLACK_OFFSETS = { 1: -0.1, 3: 0.1, 6: -0.14, 8: 0, 10: 0.14 };
 
 const WHITE_NAMES = { 0: "C", 2: "D", 4: "E", 5: "F", 7: "G", 9: "A", 11: "B" };
 
-// One computer key per white key, left to right. Physical positions, so any layout works.
+const FIRST_CODE_OCTAVE = 2;
+// One computer key per white key from C2 up, so a key plays the same note on every size. Physical positions, so any layout works.
 const CODES = [
     ..."1234567890".split("").map((char) => `Digit${char}`),
     ..."QWERTYUIOPASDFGHJKLZXCVBNM".split("").map((char) => `Key${char}`),
 ];
 
 const keysEl = document.getElementById("keys");
+const sizeEl = /** @type {HTMLSelectElement} */ (document.getElementById("size"));
 const deviceEl = document.getElementById("device");
 const messageEl = document.getElementById("message");
 const sustainEl = document.getElementById("sustain");
@@ -32,23 +44,39 @@ const codeToMidi = new Map();
 /** What holds each note down: a computer key code, a pointer or a MIDI key. @type {Map<string, number>} */
 const held = new Map();
 
-function buildKeys() {
+/**
+ * Draws the keys of a keyboard size, in place of the current ones.
+ * @param {number} count
+ */
+function buildKeys(count) {
+    const { first, last, usable = first } = KEYBOARDS[count];
+    const notes = Array.from({ length: last - first + 1 }, (_, i) => first + i);
+    const whiteCount = notes.filter((midi) => midi % 12 in WHITE_NAMES).length;
+    keysEl.style.setProperty("--whites", String(whiteCount));
+    keysEl.replaceChildren();
+    keyEls.clear();
+    codeToMidi.clear();
     let whites = 0;
-    for (let midi = FIRST; midi <= LAST; midi++) {
+    for (const midi of notes) {
         const offset = BLACK_OFFSETS[midi % 12];
         const el = document.createElement("div");
         el.dataset.midi = String(midi);
         if (offset === undefined) {
-            const code = CODES[whites];
             el.className = "key white";
-            el.textContent = `${WHITE_NAMES[midi % 12]}${Math.floor(midi / 12) - 1}`;
-            codeToMidi.set(code, midi);
+            const name = WHITE_NAMES[midi % 12];
+            const octave = Math.floor(midi / 12) - 1;
+            el.textContent = `${name}${octave}`;
             whites++;
+            const code = CODES[(octave - FIRST_CODE_OCTAVE) * 7 + "CDEFGAB".indexOf(name)];
+            if (code && midi >= usable) {
+                codeToMidi.set(code, midi);
+            }
         } else {
             el.className = "key black";
-            el.style.width = `${BLACK_WIDTH / WHITE_COUNT * 100}%`;
-            el.style.left = `${(whites + offset - BLACK_WIDTH / 2) / WHITE_COUNT * 100}%`;
+            el.style.width = `${BLACK_WIDTH / whiteCount * 100}%`;
+            el.style.left = `${(whites + offset - BLACK_WIDTH / 2) / whiteCount * 100}%`;
         }
+        el.classList.toggle("disabled", midi < usable);
         keyEls.set(midi, el);
         keysEl.append(el);
     }
@@ -86,7 +114,10 @@ function releaseAll() {
     }
 }
 
-buildKeys();
+sizeEl.append(...Object.keys(KEYBOARDS).map((count) => new Option(`${count} keys`, count)));
+const savedSize = localStorage.getItem(SIZE_KEY);
+sizeEl.value = savedSize in KEYBOARDS ? savedSize : DEFAULT_SIZE;
+buildKeys(Number(sizeEl.value));
 
 // Mouse and touch. Dragging slides across the keys.
 const activePointers = new Set();
@@ -94,7 +125,7 @@ const activePointers = new Set();
 /** @param {PointerEvent} event */
 function playPointer(event) {
     const holder = `pointer${event.pointerId}`;
-    const el = document.elementFromPoint(event.clientX, event.clientY)?.closest(".key");
+    const el = document.elementFromPoint(event.clientX, event.clientY)?.closest(".key:not(.disabled)");
     if (!el) {
         release(holder);
         return;
@@ -187,7 +218,7 @@ async function startMidi() {
         await connectMidi({
             onNoteOn(note, velocity) {
                 // Notes sent while the sound is off would all play at once later.
-                if (keyEls.has(note) && isAudioRunning()) {
+                if (keyEls.has(note) && !keyEls.get(note).classList.contains("disabled") && isAudioRunning()) {
                     press(`midi${note}`, note, velocity);
                 }
             },
@@ -214,15 +245,34 @@ async function startMidi() {
     }
 }
 
-setupScroll(keyEls);
+const scroll = setupScroll(keyEls);
 const tune = startTune(keyEls);
 
-try {
-    await loadSamples(FIRST, LAST);
+/** Loads the sounds of the current keyboard size. */
+async function loadSounds() {
+    const { first, last } = KEYBOARDS[sizeEl.value];
+    try {
+        await loadSamples(first, last);
+        return true;
+    } catch (error) {
+        console.error(error);
+        messageEl.textContent = "Couldn't load the piano sounds. Reload to try again.";
+        return false;
+    }
+}
+
+sizeEl.addEventListener("change", () => {
+    localStorage.setItem(SIZE_KEY, sizeEl.value);
+    releaseAll();
+    buildKeys(Number(sizeEl.value));
+    scroll.reset();
+    tune.keysChanged();
+    loadSounds();
+    sizeEl.blur(); // so Space plays instead of opening the list again
+});
+
+if (await loadSounds()) {
     keysEl.classList.remove("loading");
     tune.enable();
     startMidi();
-} catch (error) {
-    console.error(error);
-    messageEl.textContent = "Couldn't load the piano sounds. Reload to try again.";
 }

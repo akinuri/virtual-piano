@@ -12,8 +12,9 @@ const VOLUME = [0.9, 0.5]; // right hand (melody), left hand
  * @param {TuneNote[]} notes Sorted by time
  * @param {number} duration
  * @param {() => void} onChange Runs when it starts, stops or jumps
+ * @param {(midi: number) => boolean} canPlay Whether the user has a key for a note. Follow along skips the others
  */
-export function createPlayer(notes, duration, onChange) {
+export function createPlayer(notes, duration, onChange, canPlay) {
     let playing = false;
     let speed = 1;
     let position = 0; // where it is paused, in tune time (like the notes, at normal speed)
@@ -48,16 +49,17 @@ export function createPlayer(notes, duration, onChange) {
      * @param {number} time
      */
     function findTarget(time) {
-        let first = notes.find((note) => note.time > time - 0.001 && note.time < to - 0.001);
+        const playable = notes.filter((note) => note.pitches.some(canPlay));
+        let first = playable.find((note) => note.time > time - 0.001 && note.time < to - 0.001);
         const nextRound = !first;
         if (nextRound && loop) {
-            first = notes.find((note) => note.time > from - 0.001);
+            first = playable.find((note) => note.time > from - 0.001 && note.time < to - 0.001);
         }
         if (!first) {
             return null;
         }
-        const together = notes.filter((note) => Math.abs(note.time - first.time) < 0.001);
-        const pitches = together.flatMap((note) => note.pitches);
+        const together = playable.filter((note) => Math.abs(note.time - first.time) < 0.001);
+        const pitches = together.flatMap((note) => note.pitches).filter(canPlay);
         return { time: first.time, pitches, left: new Set(pitches), nextRound };
     }
 

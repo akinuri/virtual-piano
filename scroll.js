@@ -2,7 +2,6 @@
 
 const NARROW = matchMedia("(max-width: 700px)"); // the same as in style.css
 const START_KEY = 65; // F4: shows middle C and the usual melody range
-const OCTAVE = 7 / 36; // of the keyboard's width
 const SCROLL_TIME = 500; // ms to let a smooth scroll finish
 
 const keysEl = document.getElementById("keys-scroll");
@@ -25,7 +24,8 @@ export function setupScroll(keyEls) {
         higherEl.disabled = keysEl.scrollLeft >= keysEl.scrollWidth - keysEl.clientWidth - 1;
     }
 
-    function start() {
+    /** Goes to the middle of the keyboard. */
+    function reset() {
         if (NARROW.matches) {
             centreKey(keyEls.get(START_KEY), "instant");
         }
@@ -34,14 +34,15 @@ export function setupScroll(keyEls) {
 
     for (const [button, direction] of /** @type {const} */ ([[lowerEl, -1], [higherEl, 1]])) {
         button.addEventListener("click", () => {
-            keysEl.scrollBy({ left: direction * OCTAVE * keysEl.scrollWidth, behavior: "smooth" });
+            keysEl.scrollBy({ left: direction * 7 * keyEls.get(START_KEY).offsetWidth, behavior: "smooth" });
         });
         // Clicking doesn't take focus, so Space keeps meaning play / pause.
         button.addEventListener("mousedown", (event) => event.preventDefault());
     }
     keysEl.addEventListener("scroll", updateButtons);
-    NARROW.addEventListener("change", start);
-    start();
+    NARROW.addEventListener("change", reset);
+    reset();
+    return { reset };
 }
 
 /**
