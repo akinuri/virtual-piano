@@ -103,13 +103,18 @@ export function createSheet(container, abc) {
         stops,
         duration,
 
-        /** @param {number} time */
+        /**
+         * @param {number} time
+         * @returns {number} Where it is now, from 0 to 1 of the sheet's width
+         */
         movePlayhead(time) {
             const next = Math.max(1, path.findIndex((point) => point.time > time));
             const from = path[next - 1];
             const to = path[next];
             const progress = Math.min(1, (time - from.time) / (to.time - from.time));
-            playhead.setAttribute("transform", `translate(${from.x + (to.x - from.x) * progress})`);
+            const x = from.x + (to.x - from.x) * progress;
+            playhead.setAttribute("transform", `translate(${x})`);
+            return x / width;
         },
 
         /**

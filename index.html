@@ -39,7 +39,9 @@
                 </button>
             </div>
             <div class="card">
-                <div id="sheet"><div id="drawing"></div></div>
+                <div id="sheet-scroll">
+                    <div id="sheet"><div id="drawing"></div></div>
+                </div>
             </div>
         </section>
         <div class="case">
@@ -50,8 +52,18 @@
                     <span id="pitch" class="indicator"><span class="wheel"></span>Pitch</span>
                 </div>
                 <span id="message" role="status"></span>
+                <div class="octaves">
+                    <button id="lower-keys" type="button" aria-label="Lower keys">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="outline" d="M15 5l-7 7 7 7"/></svg>
+                    </button>
+                    <button id="higher-keys" type="button" aria-label="Higher keys">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="outline" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
             </div>
-            <div id="keys" class="loading" aria-label="Piano keys"></div>
+            <div id="keys-scroll">
+                <div id="keys" class="loading" aria-label="Piano keys"></div>
+            </div>
         </div>
     </main>
     <script src="vendor/abcjs-basic-min.js"></script>

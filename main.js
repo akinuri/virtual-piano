@@ -1,5 +1,6 @@
 import { isAudioRunning, loadSamples, noteOff, noteOn, onAudioStateChange, setPitchBend, setSustain, unlockAudio } from "./audio.js";
 import { connectMidi } from "./midi.js";
+import { setupScroll } from "./scroll.js";
 import { startTune } from "./tune.js";
 
 const FIRST = 36; // C2
@@ -171,7 +172,7 @@ function updatePitchBend(amount) {
 /** Shows the connected keyboard on the piano itself. */
 function showMidiStatus() {
     const connected = midiDevices.length > 0;
-    keysEl.parentElement.classList.toggle("connected", connected);
+    keysEl.closest(".case").classList.toggle("connected", connected);
     deviceEl.textContent = midiDevices.join(", ");
     sustainEl.classList.toggle("on", midiSustain);
     // A MIDI key doesn't count as an interaction, so the browser keeps the sound off.
@@ -209,10 +210,11 @@ async function startMidi() {
         onAudioStateChange(showMidiStatus);
     } catch (error) {
         console.error(error);
-        messageEl.textContent = "MIDI access is blocked. Allow it in the browser's site settings.";
+        messageEl.textContent = "MIDI is blocked in the browser's site settings";
     }
 }
 
+setupScroll(keyEls);
 const tune = startTune(keyEls);
 
 try {

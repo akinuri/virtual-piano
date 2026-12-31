@@ -187,6 +187,11 @@ export function createPlayer(notes, duration, onChange) {
             return follow;
         },
 
+        /** Follow along: the highest note still to strike. */
+        get nextPitch() {
+            return target?.left.size ? Math.max(...target.left) : undefined;
+        },
+
         set follow(on) {
             const wasPlaying = playing;
             if (wasPlaying) {

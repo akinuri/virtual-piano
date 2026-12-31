@@ -258,6 +258,10 @@ button[aria-pressed="true"] {
     white-space: nowrap;
 }
 
+.octaves {
+    display: none;
+}
+
 .keyboard-info {
     display: flex;
     align-items: center;
@@ -402,4 +406,76 @@ button[aria-pressed="true"] {
 
 .black.pressed.wrong {
     background: #cf4f4f;
+}
+
+/* Tablets and phones held upright: the controls take more rows. */
+@media (max-width: 840px) {
+    .controls {
+        flex-wrap: wrap;
+    }
+
+    #song {
+        width: 100%;
+    }
+
+    #theme {
+        margin-left: auto;
+    }
+}
+
+/* Phones held upright: part of the keys and the sheet at a usable size. See scroll.js. */
+@media (max-width: 700px) {
+    .speed {
+        order: 1;
+        width: 100%;
+    }
+
+    .speed input {
+        flex: 1;
+    }
+
+    #sheet-scroll,
+    #keys-scroll {
+        overflow: auto hidden;
+        scrollbar-width: none;
+    }
+
+    #sheet {
+        width: 860px;
+    }
+
+    #keys {
+        width: 1188px; /* 33px for each white key */
+    }
+
+    .key {
+        font-size: 12px;
+    }
+
+    .bezel {
+        grid-template-columns: 1fr auto;
+        grid-template-rows: 44px 20px;
+        gap: 0 12px;
+        height: auto;
+        padding: 6px 0;
+    }
+
+    .keyboard-info {
+        gap: 16px;
+    }
+
+    #message {
+        grid-area: 2 / 1 / 3 / 3;
+        justify-self: center;
+    }
+
+    .octaves {
+        display: flex;
+        gap: 8px;
+    }
+
+    .octaves button {
+        width: 56px;
+        justify-content: center;
+    }
 }

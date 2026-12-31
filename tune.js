@@ -1,5 +1,6 @@
 import { audioDelay, playWrong, unlockAudio } from "./audio.js";
 import { createPlayer } from "./player.js";
+import { showKey, showPlayhead } from "./scroll.js";
 import { createSheet } from "./sheet.js";
 import { songs } from "./songs.js";
 
@@ -76,14 +77,22 @@ export function startTune(keyEls) {
     function draw() {
         const position = heardPosition();
         const next = new Set();
+        /** @type {HTMLElement | undefined} */
+        let melodyKey;
         // Nothing is lit while waiting at the start.
         if (player.playing || position > 0) {
             for (const note of sheet.notes) {
                 if (note.time <= position + 0.001 && position < note.time + note.duration - KEY_GAP * player.speed) {
                     next.add(note.el);
                     note.pitches.forEach((pitch) => next.add(keyEls.get(pitch)));
+                    if (note.hand === 0) {
+                        melodyKey = keyEls.get(note.pitches.at(-1));
+                    }
                 }
             }
+        }
+        if (melodyKey && !lit.has(melodyKey)) {
+            showKey(melodyKey);
         }
         lit.forEach((el) => el.classList.toggle("sounding", next.has(el)));
         next.forEach((el) => el.classList.add("sounding"));
@@ -93,7 +102,7 @@ export function startTune(keyEls) {
             const wrong = player.playing && el.classList.contains("pressed") && !right;
             el.classList.toggle("wrong", wrong);
         }
-        sheet.movePlayhead(position);
+        showPlayhead(sheet.movePlayhead(position));
     }
 
     let frame = 0;
@@ -328,6 +337,9 @@ export function startTune(keyEls) {
             const right = player.follow ? player.strike(midi) : isExpected(midi, heardPosition());
             if (right) {
                 rightKeys.add(midi);
+                if (player.follow && player.nextPitch !== undefined) {
+                    showKey(keyEls.get(player.nextPitch));
+                }
             } else {
                 rightKeys.delete(midi);
             }

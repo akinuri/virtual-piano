@@ -1,0 +1,80 @@
+// On narrow screens only part of the keys and the sheet fits. This keeps the right part in view.
+
+const NARROW = matchMedia("(max-width: 700px)"); // the same as in style.css
+const START_KEY = 65; // F4: shows middle C and the usual melody range
+const OCTAVE = 7 / 36; // of the keyboard's width
+const SCROLL_TIME = 500; // ms to let a smooth scroll finish
+
+const keysEl = document.getElementById("keys-scroll");
+const sheetEl = document.getElementById("sheet-scroll");
+const lowerEl = /** @type {HTMLButtonElement} */ (document.getElementById("lower-keys"));
+const higherEl = /** @type {HTMLButtonElement} */ (document.getElementById("higher-keys"));
+
+/**
+ * @param {HTMLElement} key
+ * @param {ScrollBehavior} behavior
+ */
+function centreKey(key, behavior) {
+    keysEl.scrollTo({ left: key.offsetLeft + key.offsetWidth / 2 - keysEl.clientWidth / 2, behavior });
+}
+
+/** @param {Map<number, HTMLElement>} keyEls */
+export function setupScroll(keyEls) {
+    function updateButtons() {
+        lowerEl.disabled = keysEl.scrollLeft <= 1;
+        higherEl.disabled = keysEl.scrollLeft >= keysEl.scrollWidth - keysEl.clientWidth - 1;
+    }
+
+    function start() {
+        if (NARROW.matches) {
+            centreKey(keyEls.get(START_KEY), "instant");
+        }
+        updateButtons();
+    }
+
+    for (const [button, direction] of /** @type {const} */ ([[lowerEl, -1], [higherEl, 1]])) {
+        button.addEventListener("click", () => {
+            keysEl.scrollBy({ left: direction * OCTAVE * keysEl.scrollWidth, behavior: "smooth" });
+        });
+        // Clicking doesn't take focus, so Space keeps meaning play / pause.
+        button.addEventListener("mousedown", (event) => event.preventDefault());
+    }
+    keysEl.addEventListener("scroll", updateButtons);
+    NARROW.addEventListener("change", start);
+    start();
+}
+
+/**
+ * Scrolls to a key, unless it's already in view.
+ * @param {HTMLElement} key
+ */
+export function showKey(key) {
+    if (!NARROW.matches) {
+        return;
+    }
+    const left = key.offsetLeft - keysEl.scrollLeft;
+    if (left < 0 || left + key.offsetWidth > keysEl.clientWidth) {
+        centreKey(key, "smooth");
+    }
+}
+
+let sheetScrollEnd = 0;
+
+/**
+ * Turns the sheet like a page when the playhead gets near its side.
+ * @param {number} progress Where the playhead is, from 0 to 1 of the sheet's width
+ */
+export function showPlayhead(progress) {
+    if (!NARROW.matches || performance.now() < sheetScrollEnd) {
+        return;
+    }
+    const { clientWidth, scrollWidth, scrollLeft } = sheetEl;
+    const x = progress * scrollWidth;
+    const max = scrollWidth - clientWidth;
+    const target = Math.min(max, Math.max(0, x - clientWidth * 0.2));
+    const inView = x >= scrollLeft + 10 && x <= scrollLeft + clientWidth * 0.85;
+    if (!inView && Math.abs(target - scrollLeft) > 2) {
+        sheetScrollEnd = performance.now() + SCROLL_TIME;
+        sheetEl.scrollTo({ left: target, behavior: "smooth" });
+    }
+}
