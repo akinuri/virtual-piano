@@ -1,11 +1,27 @@
 :root {
-    --page: light-dark(#e3e4e8, #2b2d32);
-    --text: light-dark(#4c4f57, #b4b7bf);
-    --case: light-dark(#3a3c42, #17181b);
     --pressed: #8fbcf0;
-    --panel: light-dark(#f6f6f8, #35373d);
-    --ink: light-dark(#2a2c31, #dcdee3);
-    --accent: light-dark(#1f6fc9, #7db4f5);
+}
+
+[data-theme="light"] {
+    color-scheme: light;
+    --page: #e3e4e8;
+    --text: #4c4f57;
+    --case: #3a3c42;
+    --panel: #f6f6f8;
+    --ink: #2a2c31;
+    --accent: #1f6fc9;
+    --on-accent: #fff;
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #2b2d32;
+    --text: #b4b7bf;
+    --case: #17181b;
+    --panel: #35373d;
+    --ink: #dcdee3;
+    --accent: #7db4f5;
+    --on-accent: #17181b;
 }
 
 * {
@@ -81,11 +97,20 @@ button .outline {
     width: 96px;
     border-color: transparent;
     background: var(--accent);
-    color: light-dark(#fff, #17181b);
+    color: var(--on-accent);
 }
 
 #play:not(.playing) .pause,
 #play.playing .play {
+    display: none;
+}
+
+#theme {
+    padding: 0 10px;
+}
+
+[data-theme="light"] .sun,
+[data-theme="dark"] .moon {
     display: none;
 }
 

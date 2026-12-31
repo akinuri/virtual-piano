@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light dark">
     <title>Virtual Piano</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='1' y='3' width='22' height='18' rx='3' fill='%23333'/><path d='M3 5h5.3v14H3zM9.3 5h5.4v14H9.3zM15.7 5H21v14h-5.3z' fill='%23fff'/><path d='M7 5h3.6v8H7zM13.4 5H17v8h-3.6z' fill='%23333'/></svg>">
+    <script src="theme.js"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -26,6 +26,9 @@
                     <input id="speed" type="range" min="25" max="150" step="5" value="100">
                     <span id="speed-value">100%</span>
                 </label>
+                <button id="theme" type="button" aria-label="Light / dark theme">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/><path class="sun outline" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+                </button>
             </div>
             <div id="sheet"><div id="drawing"></div></div>
         </section>
