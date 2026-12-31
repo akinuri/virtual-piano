@@ -9,6 +9,7 @@
  */
 
 const NOTEHEAD_CENTRE = 5;
+const SECTION_MARGIN = 12; // space before the first note of a section
 
 /**
  * Draws a tune as sheet music (one long line) and reads the notes back from the drawing,
@@ -65,8 +66,37 @@ export function createSheet(container, abc) {
 
     const playhead = document.createElementNS("http://www.w3.org/2000/svg", "g");
     playhead.classList.add("playhead");
-    playhead.innerHTML = `<path d="M-7 2h14v7l-7 8l-7-8z"/><path class="line" d="M0 10V${height - 4}"/>`;
+    playhead.innerHTML = `<path class="handle" d="M-15 0h30v26h-30z"/><path d="M-7 2h14v7l-7 8l-7-8z"/><path class="line" d="M0 10V${height - 4}"/>`;
+
+    // Edges of the section. The grab areas lie mostly outside it, clear of the notes.
+    const edges = [-20, -6].map((grabX, i) => {
+        const edge = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        edge.classList.add("edge");
+        edge.dataset.side = i === 0 ? "first" : "last";
+        edge.innerHTML = `<rect x="${grabX}" y="20" width="26" height="${height - 24}"/><path d="M0 20V${height - 4}"/>`;
+        svg.append(edge);
+        return edge;
+    });
     svg.append(playhead);
+
+    const section = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    section.classList.add("section");
+    section.setAttribute("y", "20");
+    section.setAttribute("height", String(height - 24));
+    section.setAttribute("rx", "4");
+    svg.prepend(section);
+
+    /**
+     * @param {{ x: number }[]} points
+     * @param {number} clientX
+     * @param {number} offset
+     */
+    function nearest(points, clientX, offset) {
+        const box = svg.getBoundingClientRect();
+        const x = (clientX - box.left) / box.width * width + offset;
+        const distances = points.map((point) => Math.abs(point.x - x));
+        return distances.indexOf(Math.min(...distances));
+    }
 
     return {
         notes,
@@ -83,13 +113,44 @@ export function createSheet(container, abc) {
         },
 
         /**
-         * Time of the note closest to a point on the screen.
+         * Highlights a section, given its first and last stop, or nothing.
+         * @param {{ first: number, last: number } | null} range
+         */
+        showSection(range) {
+            const left = range ? path[range.first].x - SECTION_MARGIN : 0;
+            const right = range ? path[range.last + 1].x - SECTION_MARGIN : 0;
+            section.setAttribute("x", String(left));
+            section.setAttribute("width", String(right - left));
+            edges.forEach((edge, i) => {
+                edge.setAttribute("transform", `translate(${i === 0 ? left : right})`);
+                edge.style.display = range ? "" : "none";
+            });
+        },
+
+        /**
+         * The stop closest to a point on the screen.
          * @param {number} clientX
          */
-        timeAt(clientX) {
-            const box = svg.getBoundingClientRect();
-            const x = (clientX - box.left) / box.width * width;
-            return stops.reduce((a, b) => Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a).time;
+        stopAt(clientX) {
+            return nearest(stops, clientX, 0);
+        },
+
+        /**
+         * Whether a point on the screen is beside the section, past the grab areas of its edges.
+         * @param {number} clientX
+         */
+        isOutsideSection(clientX) {
+            const left = edges[0].getBoundingClientRect().left;
+            const right = edges[1].getBoundingClientRect().right;
+            return clientX < left || clientX > right;
+        },
+
+        /**
+         * The closest place for a section edge: just before the stop with this number.
+         * @param {number} clientX
+         */
+        edgeAt(clientX) {
+            return nearest(path, clientX, SECTION_MARGIN);
         },
     };
 }

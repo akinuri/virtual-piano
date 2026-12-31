@@ -7,12 +7,16 @@ const SONG_KEY = "virtual-piano.song";
 const LOOP_KEY = "virtual-piano.loop";
 const SPEED_KEY = "virtual-piano.speed";
 const KEY_GAP = 0.06; // seconds; keys lift slightly early, so repeated notes are visible
+const DRAG_DISTANCE = 6; // px before a press counts as a drag
+
+/** @typedef {{ first: number, last: number }} Section First and last stop, both included */
 
 const sheetEl = document.getElementById("sheet");
 const drawingEl = document.getElementById("drawing");
 const songEl = /** @type {HTMLSelectElement} */ (document.getElementById("song"));
 const playEl = /** @type {HTMLButtonElement} */ (document.getElementById("play"));
 const loopEl = document.getElementById("loop");
+const clearEl = /** @type {HTMLButtonElement} */ (document.getElementById("clear-section"));
 const speedEl = /** @type {HTMLInputElement} */ (document.getElementById("speed"));
 const speedValueEl = document.getElementById("speed-value");
 
@@ -25,11 +29,17 @@ export function startTune(keyEls) {
     let sheet;
     /** @type {ReturnType<typeof createPlayer>} */
     let player;
+    /** @type {Section | null} */
+    let section = null;
     /** @type {Set<Element>} */
     let lit = new Set();
 
+    function sectionStart() {
+        return section ? sheet.stops[section.first].time : 0;
+    }
+
     function draw() {
-        const position = player.playing ? Math.max(0, player.position - audioDelay() * player.speed) : player.position;
+        const position = player.playing ? Math.max(sectionStart(), player.position - audioDelay() * player.speed) : player.position;
         const next = new Set();
         // Nothing is lit while waiting at the start.
         if (player.playing || position > 0) {
@@ -76,6 +86,7 @@ export function startTune(keyEls) {
         }
         sheet = createSheet(drawingEl, song.abc);
         player = createPlayer(sheet.notes, sheet.duration, update);
+        setSection(null);
         setLoop(loopEl.getAttribute("aria-pressed") === "true");
         updateSpeed();
         update();
@@ -125,38 +136,98 @@ export function startTune(keyEls) {
             togglePlay();
         }
     });
-    for (const button of [playEl, loopEl]) {
+    for (const button of [playEl, loopEl, clearEl]) {
         // Clicking doesn't take focus, so Space keeps meaning play / pause.
         button.addEventListener("mousedown", (event) => event.preventDefault());
     }
 
-    /** @param {number} time */
-    function seek(time) {
+    /**
+     * Jumps to a stop. With a section marked, stays inside it.
+     * @param {number} stop
+     */
+    function seek(stop) {
+        const inside = section ? Math.min(section.last, Math.max(section.first, stop)) : stop;
+        const { time } = sheet.stops[inside];
         if (time !== player.position) {
             player.seek(time);
         }
     }
 
-    let dragTime = -1;
-    /** @param {PointerEvent} event */
-    function drag(event) {
-        const time = sheet.timeAt(event.clientX);
-        if (time !== dragTime) {
-            dragTime = time;
-            seek(time);
+    /**
+     * @param {Section | null} range
+     * @param {boolean} [resized] Keeps playing from the same place if it's still inside
+     */
+    function setSection(range, resized = false) {
+        section = range;
+        clearEl.disabled = !range;
+        sheet.showSection(range);
+        if (range) {
+            const start = sheet.stops[range.first].time;
+            const end = sheet.stops[range.last + 1]?.time ?? sheet.duration;
+            const { position } = player;
+            const stay = resized && player.playing && position >= start && position < end;
+            player.setSection(start, end, stay ? position : start);
+        } else {
+            player.setSection(0, sheet.duration, player.position);
         }
     }
+
+    // On the sheet: click to jump, drag to mark a section,
+    // drag its edges to resize it, drag the playhead's handle to move that.
+    /** @type {{ x: number, stop: number, playhead: boolean, edge?: string, range: Section | null } | null} */
+    let drag = null;
+
     sheetEl.addEventListener("pointerdown", (event) => {
-        if (event.button === 0) {
-            sheetEl.setPointerCapture(event.pointerId);
-            dragTime = -1;
-            drag(event);
+        if (event.button !== 0) {
+            return;
         }
+        sheetEl.setPointerCapture(event.pointerId);
+        const playhead = event.target.matches(".handle");
+        drag = { x: event.clientX, stop: sheet.stopAt(event.clientX), playhead, edge: event.target.closest(".edge")?.dataset.side, range: null };
     });
     sheetEl.addEventListener("pointermove", (event) => {
-        if (sheetEl.hasPointerCapture(event.pointerId)) {
-            drag(event);
+        if (!drag) {
+            return;
         }
+        const moved = Math.abs(event.clientX - drag.x) >= DRAG_DISTANCE;
+        if (drag.edge) {
+            if (drag.range || moved) {
+                // At least two notes stay marked.
+                const edge = sheet.edgeAt(event.clientX);
+                drag.range = drag.edge === "first"
+                    ? { first: Math.min(edge, section.last - 1), last: section.last }
+                    : { first: section.first, last: Math.max(edge - 1, section.first + 1) };
+                sheet.showSection(drag.range);
+            }
+            return;
+        }
+        const stop = sheet.stopAt(event.clientX);
+        if (drag.playhead) {
+            if (stop !== drag.stop) {
+                drag.stop = stop;
+                seek(stop);
+            }
+            return;
+        }
+        if (drag.range || moved) {
+            // Dragging back to the first note cancels.
+            drag.range = stop === drag.stop
+                ? null
+                : { first: Math.min(drag.stop, stop), last: Math.max(drag.stop, stop) };
+            sheet.showSection(drag.range ?? section);
+        }
+    });
+    sheetEl.addEventListener("pointerup", () => {
+        if (drag?.range) {
+            setSection(drag.range, Boolean(drag.edge));
+        } else if (drag && !drag.playhead && !drag.edge) {
+            seek(drag.stop);
+        }
+        drag = null;
+    });
+    sheetEl.addEventListener("pointercancel", () => {
+        drag = null;
+        sheet.showSection(section);
     });
     sheetEl.addEventListener("wheel", (event) => {
         if (event.deltaY === 0 || event.ctrlKey) {
@@ -165,12 +236,24 @@ export function startTune(keyEls) {
         event.preventDefault();
         const position = player.position;
         const stop = event.deltaY > 0
-            ? sheet.stops.find(({ time }) => time > position + 0.001)
-            : sheet.stops.findLast(({ time }) => time < position - 0.001);
-        if (stop) {
-            seek(stop.time);
+            ? sheet.stops.findIndex(({ time }) => time > position + 0.001)
+            : sheet.stops.findLastIndex(({ time }) => time < position - 0.001);
+        if (stop !== -1) {
+            seek(stop);
         }
     }, { passive: false });
+    clearEl.addEventListener("click", () => setSection(null));
+    sheetEl.addEventListener("dblclick", (event) => {
+        if (section && sheet.isOutsideSection(event.clientX)) {
+            setSection(null);
+        }
+    });
+    window.addEventListener("keydown", (event) => {
+        if (event.code === "Escape" && section) {
+            drag = null;
+            setSection(null);
+        }
+    });
 
     songEl.append(...songs.map(({ id, title }) => new Option(title, id)));
     const savedSong = localStorage.getItem(SONG_KEY);

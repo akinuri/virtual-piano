@@ -81,6 +81,7 @@ button:disabled {
 }
 
 button svg {
+    flex: none;
     width: 18px;
     fill: currentColor;
 }
@@ -137,6 +138,17 @@ button .outline {
     accent-color: var(--accent);
 }
 
+/* Phones: keeps the controls on one line. */
+@media (max-width: 1000px) {
+    #clear-section span {
+        display: none;
+    }
+
+    .speed input {
+        width: 90px;
+    }
+}
+
 #speed-value {
     width: 5ch;
     font-variant-numeric: tabular-nums;
@@ -172,6 +184,36 @@ button .outline {
 
 .playhead {
     fill: var(--accent);
+}
+
+.playhead .handle {
+    fill: transparent;
+    stroke: none;
+}
+
+/* Only the handle can be grabbed. */
+.playhead path:not(.handle) {
+    pointer-events: none;
+}
+
+.section {
+    fill: var(--accent);
+    stroke: none;
+    opacity: 0.2;
+}
+
+.edge {
+    cursor: ew-resize;
+}
+
+.edge rect {
+    fill: transparent;
+    stroke: none;
+}
+
+.edge path {
+    stroke: var(--accent);
+    stroke-width: 2;
 }
 
 .playhead .line {
