@@ -11,7 +11,7 @@ const ctx = new AudioContext({ latencyHint: "interactive" });
 const output = new DynamicsCompressorNode(ctx, { threshold: -12, ratio: 8, attack: 0.002 });
 output.connect(ctx.destination);
 
-// Shifts the pitch of every playing note.
+// Shifts the pitch of every note the user holds.
 const bend = new ConstantSourceNode(ctx, { offset: 0 });
 bend.start();
 
@@ -19,7 +19,9 @@ let sustain = false;
 
 /** @type {Map<number, { buffer: AudioBuffer, start: number }>} */
 const samples = new Map();
-/** @type {Map<number, { source: AudioBufferSourceNode, gain: GainNode }>} */
+/** @typedef {{ source: AudioBufferSourceNode, gain: GainNode }} Voice */
+
+/** Notes held by the user. @type {Map<number, Voice>} */
 const voices = new Map();
 
 /** @param {number} midi */
@@ -71,12 +73,23 @@ export function onAudioStateChange(callback) {
     ctx.addEventListener("statechange", callback);
 }
 
+/** The clock that notes are scheduled on, in seconds. */
+export function audioTime() {
+    return ctx.currentTime;
+}
+
+/** How far the speakers lag behind that clock, in seconds. */
+export function audioDelay() {
+    return ctx.outputLatency || 0;
+}
+
 /**
  * @param {number} midi
  * @param {number} velocity How hard the key was hit, 0 to 1
+ * @param {number} when 0 is now
+ * @returns {Voice | undefined}
  */
-export function noteOn(midi, velocity = 1) {
-    noteOff(midi);
+function startVoice(midi, velocity, when) {
     const root = [midi, midi - 1, midi + 1].find((note) => samples.has(note));
     if (root === undefined) {
         return;
@@ -84,11 +97,35 @@ export function noteOn(midi, velocity = 1) {
     const { buffer, start } = samples.get(root);
     const source = new AudioBufferSourceNode(ctx, { buffer, playbackRate: 2 ** ((midi - root) / 12) });
     const gain = new GainNode(ctx, { gain: velocity ** 1.5 });
-    bend.connect(source.detune);
     source.connect(gain).connect(output);
+    source.start(when, start);
+    return { source, gain };
+}
+
+/**
+ * @param {Voice} voice
+ * @param {number} when
+ * @param {number} release
+ */
+function endVoice(voice, when, release) {
+    voice.gain.gain.setTargetAtTime(0, when, release);
+    voice.source.stop(when + release * 8);
+}
+
+/**
+ * @param {number} midi
+ * @param {number} velocity How hard the key was hit, 0 to 1
+ */
+export function noteOn(midi, velocity = 1) {
+    noteOff(midi);
+    const voice = startVoice(midi, velocity, 0);
+    if (!voice) {
+        return;
+    }
+    const { source } = voice;
+    bend.connect(source.detune);
     source.onended = () => bend.disconnect(source.detune);
-    source.start(0, start);
-    voices.set(midi, { source, gain });
+    voices.set(midi, voice);
 }
 
 /** @param {number} midi */
@@ -98,9 +135,31 @@ export function noteOff(midi) {
         return;
     }
     voices.delete(midi);
-    const release = sustain ? SUSTAIN_RELEASE : RELEASE;
-    voice.gain.gain.setTargetAtTime(0, ctx.currentTime, release);
-    voice.source.stop(ctx.currentTime + release * 8);
+    endVoice(voice, ctx.currentTime, sustain ? SUSTAIN_RELEASE : RELEASE);
+}
+
+/**
+ * Plays a note at an exact time. For tunes, so the user's wheel and sustain don't affect it.
+ * @param {number} midi
+ * @param {number} velocity 0 to 1
+ * @param {number} when
+ * @param {number} duration
+ */
+export function scheduleNote(midi, velocity, when, duration) {
+    const voice = startVoice(midi, velocity, when);
+    if (voice) {
+        endVoice(voice, when + duration, RELEASE);
+    }
+    return voice;
+}
+
+/**
+ * Cuts a scheduled note short.
+ * @param {Voice} voice
+ */
+export function silence(voice) {
+    voice.gain.gain.cancelScheduledValues(ctx.currentTime);
+    endVoice(voice, ctx.currentTime, 0.02);
 }
 
 /**

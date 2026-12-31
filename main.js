@@ -1,5 +1,6 @@
 import { isAudioRunning, loadSamples, noteOff, noteOn, onAudioStateChange, setPitchBend, setSustain, unlockAudio } from "./audio.js";
 import { connectMidi } from "./midi.js";
+import { startTune } from "./tune.js";
 
 const FIRST = 36; // C2
 const LAST = 96; // C7
@@ -202,9 +203,12 @@ async function startMidi() {
     }
 }
 
+const tune = startTune(keyEls);
+
 try {
     await loadSamples(FIRST, LAST);
     keysEl.classList.remove("loading");
+    tune.enable();
     startMidi();
 } catch (error) {
     console.error(error);

@@ -3,6 +3,9 @@
     --text: light-dark(#4c4f57, #b4b7bf);
     --case: light-dark(#3a3c42, #17181b);
     --pressed: #8fbcf0;
+    --panel: light-dark(#f6f6f8, #35373d);
+    --ink: light-dark(#2a2c31, #dcdee3);
+    --accent: light-dark(#1f6fc9, #7db4f5);
 }
 
 * {
@@ -19,14 +22,132 @@ body {
 /* Sits above the centre: a quarter of the free space on top, the rest below. */
 main {
     display: grid;
-    grid-template-rows: 1fr auto auto 3fr;
+    grid-template-rows: 1fr auto auto auto 3fr;
     grid-template-columns: minmax(0, 1fr);
     min-height: 100dvh;
     padding: 16px;
 }
 
-.case {
+#tune {
     grid-row: 2;
+    width: 100%;
+    max-width: 1800px;
+    margin: 0 auto 16px;
+    padding: 12px clamp(8px, 1.2vw, 20px);
+    border-radius: 12px;
+    background: var(--panel);
+    color: var(--ink);
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+button:disabled {
+    opacity: 0.4;
+}
+
+button svg {
+    width: 18px;
+    fill: currentColor;
+}
+
+button .outline {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#play {
+    width: 96px;
+    border-color: transparent;
+    background: var(--accent);
+    color: light-dark(#fff, #17181b);
+}
+
+#play:not(.playing) .pause,
+#play.playing .play {
+    display: none;
+}
+
+#loop[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent);
+}
+
+.speed {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 8px;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.speed input {
+    width: 130px;
+    height: 100%;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+#speed-value {
+    width: 5ch;
+    font-variant-numeric: tabular-nums;
+}
+
+#title {
+    margin: 0 auto 0 8px; /* pushes the controls to the right */
+    font-size: 17px;
+    font-weight: 600;
+}
+
+#sheet {
+    aspect-ratio: 1430 / 205; /* holds the space until the sheet is drawn */
+    cursor: pointer;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#sheet .sounding {
+    fill: var(--accent);
+    color: var(--accent);
+}
+
+.playhead {
+    fill: var(--accent);
+}
+
+.playhead .line {
+    stroke: var(--accent);
+    stroke-width: 2;
+    opacity: 0.45;
+}
+
+.case {
+    grid-row: 3;
     width: 100%;
     max-width: 1800px;
     margin: 0 auto;
@@ -38,7 +159,7 @@ main {
 
 #status {
     min-height: 1.4em;
-    grid-row: 3;
+    grid-row: 4;
     margin: 16px 0 0;
     text-align: center;
 }
@@ -87,11 +208,11 @@ main {
     box-shadow: 1px 2px 3px rgb(0 0 0 / 0.4);
 }
 
-.white.pressed {
+.white:is(.pressed, .sounding) {
     background: var(--pressed);
     color: #1f2937;
 }
 
-.black.pressed {
+.black:is(.pressed, .sounding) {
     background: #5a8fcf;
 }
