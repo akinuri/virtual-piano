@@ -7,6 +7,7 @@ const SONG_KEY = "virtual-piano.song";
 const LOOP_KEY = "virtual-piano.loop";
 const SPEED_KEY = "virtual-piano.speed";
 const KEY_GAP = 0.06; // seconds; keys lift slightly early, so repeated notes are visible
+const TIMING_ROOM = 0.25; // seconds the user can be early or late
 const DRAG_DISTANCE = 6; // px before a press counts as a drag
 
 /** @typedef {{ first: number, last: number }} Section First and last stop, both included */
@@ -34,8 +35,30 @@ export function startTune(keyEls) {
     /** @type {Set<Element>} */
     let lit = new Set();
 
+    function sectionEnd() {
+        return (section && sheet.stops[section.last + 1]?.time) ?? sheet.duration;
+    }
+
     function sectionStart() {
         return section ? sheet.stops[section.first].time : 0;
+    }
+
+    /**
+     * Whether the sheet has this key around now.
+     * @param {number} midi
+     * @param {number} position
+     */
+    function isExpected(midi, position) {
+        const room = TIMING_ROOM * player.speed;
+        const positions = [position];
+        if (player.loop) {
+            // Around the turn of a loop, the end and the start are next to each other.
+            const start = sectionStart();
+            const length = sectionEnd() - start;
+            positions.push(position - length, position + length);
+        }
+        return sheet.notes.some((note) => note.pitches.includes(midi)
+            && positions.some((at) => at > note.time - room && at < note.time + note.duration + room));
     }
 
     function draw() {
@@ -53,6 +76,10 @@ export function startTune(keyEls) {
         lit.forEach((el) => el.classList.toggle("sounding", next.has(el)));
         next.forEach((el) => el.classList.add("sounding"));
         lit = next;
+        for (const [midi, el] of keyEls) {
+            const wrong = player.playing && el.classList.contains("pressed") && !isExpected(midi, position);
+            el.classList.toggle("wrong", wrong);
+        }
         sheet.movePlayhead(position);
     }
 
@@ -162,8 +189,8 @@ export function startTune(keyEls) {
         clearEl.disabled = !range;
         sheet.showSection(range);
         if (range) {
-            const start = sheet.stops[range.first].time;
-            const end = sheet.stops[range.last + 1]?.time ?? sheet.duration;
+            const start = sectionStart();
+            const end = sectionEnd();
             const { position } = player;
             const stay = resized && player.playing && position >= start && position < end;
             player.setSection(start, end, stay ? position : start);

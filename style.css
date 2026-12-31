@@ -1,5 +1,5 @@
 :root {
-    --pressed: #8fbcf0;
+    --sounding: #8fbcf0;
 }
 
 [data-theme="light"] {
@@ -299,8 +299,8 @@ button .outline {
 }
 
 #sustain.on::before {
-    background: var(--pressed);
-    box-shadow: 0 0 6px var(--pressed);
+    background: var(--sounding);
+    box-shadow: 0 0 6px var(--sounding);
 }
 
 /* The pitch wheel. --bend goes from -1 (down) to 1 (up). */
@@ -317,7 +317,7 @@ button .outline {
 .wheel::before {
     position: absolute;
     inset: 0 0 50%;
-    background: var(--pressed);
+    background: var(--sounding);
     transform: scaleY(var(--bend, 0));
     transform-origin: bottom;
     content: "";
@@ -378,11 +378,28 @@ button .outline {
     box-shadow: 1px 2px 3px rgb(0 0 0 / 0.4);
 }
 
+/* Blue: played by the sheet. Green: played by the user. Red: the user's key isn't in the sheet right now. */
 .white:is(.pressed, .sounding) {
-    background: var(--pressed);
+    background: var(--sounding);
     color: #1f2937;
 }
 
-.black:is(.pressed, .sounding) {
+.white.pressed {
+    background: #86d79b;
+}
+
+.white.pressed.wrong {
+    background: #f28b8b;
+}
+
+.black.sounding {
     background: #5a8fcf;
+}
+
+.black.pressed {
+    background: #3f9f5d;
+}
+
+.black.pressed.wrong {
+    background: #cf4f4f;
 }
