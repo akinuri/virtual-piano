@@ -12,7 +12,7 @@
     <main>
         <section id="tune" aria-label="Tune">
             <div class="controls">
-                <h1 id="title"></h1>
+                <select id="song" aria-label="Song"></select>
                 <button id="play" type="button" disabled>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 4l13 8-13 8z"/><path class="pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
                     <span>Play</span>
@@ -27,7 +27,7 @@
                     <span id="speed-value">100%</span>
                 </label>
             </div>
-            <div id="sheet"></div>
+            <div id="sheet"><div id="drawing"></div></div>
         </section>
         <div class="case">
             <div id="keys" class="loading" aria-label="Piano keys"></div>

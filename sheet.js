@@ -14,10 +14,10 @@ const NOTEHEAD_CENTRE = 5;
  * Draws a tune as sheet music (one long line) and reads the notes back from the drawing,
  * so what is shown and what is played are always the same.
  * @param {HTMLElement} container
- * @param {{ title: string, abc: string }} tune
+ * @param {string} abc
  */
-export function createSheet(container, tune) {
-    const [drawing] = window.ABCJS.renderAbc(container, tune.abc, {
+export function createSheet(container, abc) {
+    const [drawing] = window.ABCJS.renderAbc(container, abc, {
         responsive: "resize",
         staffwidth: 1400,
         paddingtop: 20,

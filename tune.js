@@ -1,13 +1,16 @@
 import { audioDelay, unlockAudio } from "./audio.js";
 import { createPlayer } from "./player.js";
 import { createSheet } from "./sheet.js";
-import { happyBirthday } from "./songs.js";
+import { songs } from "./songs.js";
 
+const SONG_KEY = "virtual-piano.song";
 const LOOP_KEY = "virtual-piano.loop";
 const SPEED_KEY = "virtual-piano.speed";
 const KEY_GAP = 0.06; // seconds; keys lift slightly early, so repeated notes are visible
 
 const sheetEl = document.getElementById("sheet");
+const drawingEl = document.getElementById("drawing");
+const songEl = /** @type {HTMLSelectElement} */ (document.getElementById("song"));
 const playEl = /** @type {HTMLButtonElement} */ (document.getElementById("play"));
 const loopEl = document.getElementById("loop");
 const speedEl = /** @type {HTMLInputElement} */ (document.getElementById("speed"));
@@ -18,8 +21,10 @@ const speedValueEl = document.getElementById("speed-value");
  * @param {Map<number, HTMLElement>} keyEls
  */
 export function startTune(keyEls) {
-    const sheet = createSheet(sheetEl, happyBirthday);
-    const player = createPlayer(sheet.notes, sheet.duration, update);
+    /** @type {ReturnType<typeof createSheet>} */
+    let sheet;
+    /** @type {ReturnType<typeof createPlayer>} */
+    let player;
     /** @type {Set<Element>} */
     let lit = new Set();
 
@@ -63,6 +68,19 @@ export function startTune(keyEls) {
         animate();
     }
 
+    /** Shows the song picked in the list, stopped at its start. */
+    function loadSong() {
+        const song = songs.find(({ id }) => id === songEl.value);
+        if (player?.playing) {
+            player.toggle();
+        }
+        sheet = createSheet(drawingEl, song.abc);
+        player = createPlayer(sheet.notes, sheet.duration, update);
+        setLoop(loopEl.getAttribute("aria-pressed") === "true");
+        updateSpeed();
+        update();
+    }
+
     /** @param {boolean} on */
     function setLoop(on) {
         player.loop = on;
@@ -77,6 +95,11 @@ export function startTune(keyEls) {
         localStorage.setItem(SPEED_KEY, speedEl.value);
     }
 
+    songEl.addEventListener("change", () => {
+        localStorage.setItem(SONG_KEY, songEl.value);
+        loadSong();
+        songEl.blur(); // so Space plays instead of opening the list again
+    });
     speedEl.addEventListener("input", updateSpeed);
     speedEl.parentElement.addEventListener("wheel", (event) => {
         if (event.deltaY === 0 || event.ctrlKey) {
@@ -93,8 +116,8 @@ export function startTune(keyEls) {
     playEl.addEventListener("click", togglePlay);
     loopEl.addEventListener("click", () => setLoop(!player.loop));
     window.addEventListener("keydown", (event) => {
-        // A focused button handles Space itself.
-        if (event.code !== "Space" || event.target instanceof HTMLButtonElement) {
+        // A focused button or list handles Space itself.
+        if (event.code !== "Space" || event.target.matches?.("button, select")) {
             return;
         }
         event.preventDefault();
@@ -149,11 +172,14 @@ export function startTune(keyEls) {
         }
     }, { passive: false });
 
-    document.getElementById("title").textContent = happyBirthday.title;
-    setLoop(localStorage.getItem(LOOP_KEY) === "true");
+    songEl.append(...songs.map(({ id, title }) => new Option(title, id)));
+    const savedSong = localStorage.getItem(SONG_KEY);
+    if (songs.some(({ id }) => id === savedSong)) {
+        songEl.value = savedSong;
+    }
+    loopEl.setAttribute("aria-pressed", String(localStorage.getItem(LOOP_KEY) === "true"));
     speedEl.value = localStorage.getItem(SPEED_KEY) ?? "100";
-    updateSpeed();
-    update();
+    loadSong();
 
     return {
         /** Call once the sounds are loaded. */

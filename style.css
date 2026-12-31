@@ -117,14 +117,23 @@ button .outline {
     font-variant-numeric: tabular-nums;
 }
 
-#title {
-    margin: 0 auto 0 8px; /* pushes the controls to the right */
+#song {
+    height: 40px;
+    margin-right: auto; /* pushes the controls to the right */
+    padding: 0 8px;
+    border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+    border-radius: 8px;
+    background: var(--panel);
+    color: inherit;
+    font: inherit;
     font-size: 17px;
     font-weight: 600;
 }
 
 #sheet {
-    aspect-ratio: 1430 / 205; /* holds the space until the sheet is drawn */
+    display: grid;
+    align-items: center;
+    aspect-ratio: 1430 / 205; /* the same for every song, so the piano never moves */
     cursor: pointer;
     touch-action: pan-y;
     user-select: none;
