@@ -24,6 +24,11 @@ export function createPlayer(notes, duration, onChange) {
     let nextNote = 0;
     let nextRound = 0; // 1 once the notes of the following round are being scheduled
     let timer = 0;
+    let loop = false;
+    // Follow along: the tune is silent and waits at each stop until the user strikes its notes.
+    let follow = false;
+    /** The notes to strike next. @type {{ time: number, pitches: number[], left: Set<number>, nextRound: boolean } | null} */
+    let target = null;
     /** @type {{ voice: import("./audio.js").Voice, end: number }[]} */
     let voices = [];
 
@@ -31,7 +36,47 @@ export function createPlayer(notes, duration, onChange) {
         if (!playing) {
             return position;
         }
-        return Math.max(position, from + (audioTime() - origin) * speed);
+        const now = Math.max(position, from + (audioTime() - origin) * speed);
+        if (!follow) {
+            return now;
+        }
+        return Math.min(now, target && !target.nextRound ? target.time : to);
+    }
+
+    /**
+     * The first notes to strike from a time on. After the last ones, a loop goes on with the first.
+     * @param {number} time
+     */
+    function findTarget(time) {
+        let first = notes.find((note) => note.time > time - 0.001 && note.time < to - 0.001);
+        const nextRound = !first;
+        if (nextRound && loop) {
+            first = notes.find((note) => note.time > from - 0.001);
+        }
+        if (!first) {
+            return null;
+        }
+        const together = notes.filter((note) => Math.abs(note.time - first.time) < 0.001);
+        const pitches = together.flatMap((note) => note.pitches);
+        return { time: first.time, pitches, left: new Set(pitches), nextRound };
+    }
+
+    /** @param {number} time */
+    function continueFrom(time) {
+        position = time;
+        origin = audioTime() - (time - from) / speed;
+    }
+
+    function tickFollow() {
+        if (currentPosition() < to) {
+            return;
+        }
+        if (target) {
+            target.nextRound = false;
+            continueFrom(from);
+        } else {
+            stop(from);
+        }
     }
 
     /**
@@ -80,7 +125,7 @@ export function createPlayer(notes, duration, onChange) {
         voices = voices.filter((voice) => voice.end > now);
         while (true) {
             if (nextNote === notes.length || notes[nextNote].time > to - 0.001) {
-                if (!player.loop || nextRound === 1) {
+                if (!loop || nextRound === 1) {
                     return;
                 }
                 // Wait for the end to come near, so Loop can still be switched off.
@@ -102,11 +147,17 @@ export function createPlayer(notes, duration, onChange) {
 
     function start() {
         playing = true;
-        origin = audioTime() + LEAD_IN - (position - from) / speed;
-        nextRound = 0;
-        enter(position, audioTime() + LEAD_IN);
-        timer = setInterval(tick, TICK);
-        tick();
+        if (follow) {
+            continueFrom(position);
+            target = findTarget(position);
+            timer = setInterval(tickFollow, TICK);
+        } else {
+            origin = audioTime() + LEAD_IN - (position - from) / speed;
+            nextRound = 0;
+            enter(position, audioTime() + LEAD_IN);
+            timer = setInterval(tick, TICK);
+            tick();
+        }
         onChange();
     }
 
@@ -121,7 +172,49 @@ export function createPlayer(notes, duration, onChange) {
     }
 
     const player = {
-        loop: false,
+        get loop() {
+            return loop;
+        },
+
+        set loop(on) {
+            loop = on;
+            if (playing && follow && (!target || target.nextRound)) {
+                target = findTarget(to);
+            }
+        },
+
+        get follow() {
+            return follow;
+        },
+
+        set follow(on) {
+            const wasPlaying = playing;
+            if (wasPlaying) {
+                stop(currentPosition());
+            }
+            follow = on;
+            if (wasPlaying) {
+                start();
+            }
+        },
+
+        /**
+         * Tells the player that the user struck a key.
+         * @param {number} midi
+         * @returns {boolean} Whether it's one of the notes to follow
+         */
+        strike(midi) {
+            if (!playing || !follow || !target?.pitches.includes(midi)) {
+                return false;
+            }
+            target.left.delete(midi);
+            if (target.left.size === 0) {
+                const { time } = target;
+                continueFrom(time); // also when the user is ahead
+                target = findTarget(time + 0.002);
+            }
+            return true;
+        },
 
         get playing() {
             return playing;

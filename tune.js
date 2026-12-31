@@ -5,6 +5,7 @@ import { songs } from "./songs.js";
 
 const SONG_KEY = "virtual-piano.song";
 const LOOP_KEY = "virtual-piano.loop";
+const FOLLOW_KEY = "virtual-piano.follow";
 const SPEED_KEY = "virtual-piano.speed";
 const KEY_GAP = 0.06; // seconds; keys lift slightly early, so repeated notes are visible
 const TIMING_ROOM = 0.25; // seconds the user can be early or late
@@ -17,6 +18,7 @@ const drawingEl = document.getElementById("drawing");
 const songEl = /** @type {HTMLSelectElement} */ (document.getElementById("song"));
 const playEl = /** @type {HTMLButtonElement} */ (document.getElementById("play"));
 const loopEl = document.getElementById("loop");
+const followEl = document.getElementById("follow");
 const clearEl = /** @type {HTMLButtonElement} */ (document.getElementById("clear-section"));
 const speedEl = /** @type {HTMLInputElement} */ (document.getElementById("speed"));
 const speedValueEl = document.getElementById("speed-value");
@@ -32,6 +34,8 @@ export function startTune(keyEls) {
     let player;
     /** @type {Section | null} */
     let section = null;
+    /** Follow along: keys that were right when struck. @type {Set<number>} */
+    const rightKeys = new Set();
     /** @type {Set<Element>} */
     let lit = new Set();
 
@@ -62,7 +66,8 @@ export function startTune(keyEls) {
     }
 
     function draw() {
-        const position = player.playing ? Math.max(sectionStart(), player.position - audioDelay() * player.speed) : player.position;
+        // Follow along is silent, so there is no sound to stay in step with.
+        const position = player.playing && !player.follow ? Math.max(sectionStart(), player.position - audioDelay() * player.speed) : player.position;
         const next = new Set();
         // Nothing is lit while waiting at the start.
         if (player.playing || position > 0) {
@@ -77,7 +82,8 @@ export function startTune(keyEls) {
         next.forEach((el) => el.classList.add("sounding"));
         lit = next;
         for (const [midi, el] of keyEls) {
-            const wrong = player.playing && el.classList.contains("pressed") && !isExpected(midi, position);
+            const right = player.follow ? rightKeys.has(midi) : isExpected(midi, position);
+            const wrong = player.playing && el.classList.contains("pressed") && !right;
             el.classList.toggle("wrong", wrong);
         }
         sheet.movePlayhead(position);
@@ -115,6 +121,7 @@ export function startTune(keyEls) {
         player = createPlayer(sheet.notes, sheet.duration, update);
         setSection(null);
         setLoop(loopEl.getAttribute("aria-pressed") === "true");
+        setFollow(followEl.getAttribute("aria-pressed") === "true");
         updateSpeed();
         update();
     }
@@ -124,6 +131,13 @@ export function startTune(keyEls) {
         player.loop = on;
         loopEl.setAttribute("aria-pressed", String(on));
         localStorage.setItem(LOOP_KEY, String(on));
+    }
+
+    /** @param {boolean} on */
+    function setFollow(on) {
+        player.follow = on;
+        followEl.setAttribute("aria-pressed", String(on));
+        localStorage.setItem(FOLLOW_KEY, String(on));
     }
 
     /** Applies the slider, which also keeps the value in range. */
@@ -153,6 +167,7 @@ export function startTune(keyEls) {
     }, { passive: false });
     playEl.addEventListener("click", togglePlay);
     loopEl.addEventListener("click", () => setLoop(!player.loop));
+    followEl.addEventListener("click", () => setFollow(!player.follow));
     window.addEventListener("keydown", (event) => {
         // A focused button or list handles Space itself.
         if (event.code !== "Space" || event.target.matches?.("button, select")) {
@@ -163,7 +178,7 @@ export function startTune(keyEls) {
             togglePlay();
         }
     });
-    for (const button of [playEl, loopEl, clearEl]) {
+    for (const button of [playEl, loopEl, followEl, clearEl]) {
         // Clicking doesn't take focus, so Space keeps meaning play / pause.
         button.addEventListener("mousedown", (event) => event.preventDefault());
     }
@@ -288,6 +303,7 @@ export function startTune(keyEls) {
         songEl.value = savedSong;
     }
     loopEl.setAttribute("aria-pressed", String(localStorage.getItem(LOOP_KEY) === "true"));
+    followEl.setAttribute("aria-pressed", String(localStorage.getItem(FOLLOW_KEY) === "true"));
     speedEl.value = localStorage.getItem(SPEED_KEY) ?? "100";
     loadSong();
 
@@ -295,6 +311,18 @@ export function startTune(keyEls) {
         /** Call once the sounds are loaded. */
         enable() {
             playEl.disabled = false;
+        },
+
+        /**
+         * Call when the user strikes a key.
+         * @param {number} midi
+         */
+        strike(midi) {
+            if (player.strike(midi)) {
+                rightKeys.add(midi);
+            } else {
+                rightKeys.delete(midi);
+            }
         },
     };
 }

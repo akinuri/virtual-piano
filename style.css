@@ -116,7 +116,7 @@ button .outline {
     display: none;
 }
 
-#loop[aria-pressed="true"] {
+button[aria-pressed="true"] {
     border-color: var(--accent);
     background: color-mix(in srgb, var(--accent) 18%, transparent);
     color: var(--accent);
@@ -151,14 +151,14 @@ button .outline {
     }
 }
 
-/* Phones: keeps the controls on one line. */
-@media (max-width: 1000px) {
-    #clear-section span {
+/* Narrow windows and phones: keeps the controls on one line. */
+@media (max-width: 1200px) {
+    :is(#loop, #follow, #clear-section) span {
         display: none;
     }
 
     .speed input {
-        width: 90px;
+        width: 80px;
     }
 }
 

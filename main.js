@@ -63,6 +63,7 @@ function press(holder, midi, velocity) {
     held.set(holder, midi);
     keyEls.get(midi).classList.add("pressed");
     noteOn(midi, velocity);
+    tune.strike(midi);
 }
 
 /** @param {string} holder */
