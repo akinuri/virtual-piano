@@ -9,7 +9,7 @@ A 61-key piano (C2 to C7) in the browser.
 - **MIDI keyboard:** plug it in over USB and allow MIDI access when the browser asks (Chrome, Edge or Firefox). The pitch wheel and sustain work too.
 - **Sheet:** pick a song and press Play (or Space) and the notes light up on the sheet and the keys together. Click the sheet to jump, or use the mouse wheel to go note by note. Speed goes from 25% to 150%.
 - **Section:** drag across the sheet to mark one, and Play and Loop stay inside it. Drag its edges to resize it. Clear it with the button, Esc or a double-click outside it.
-- **Play along:** the sheet's keys are blue and yours are green, or red if they don't match the sheet.
+- **Play along:** the sheet's keys are blue and yours are green, or red with a buzz if they don't match the sheet.
 - **Follow along:** the sheet waits at each note until you play it. It stays silent, so you only hear yourself.
 
 ## Add a tune

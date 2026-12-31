@@ -1,4 +1,4 @@
-import { audioDelay, unlockAudio } from "./audio.js";
+import { audioDelay, playWrong, unlockAudio } from "./audio.js";
 import { createPlayer } from "./player.js";
 import { createSheet } from "./sheet.js";
 import { songs } from "./songs.js";
@@ -65,9 +65,16 @@ export function startTune(keyEls) {
             && positions.some((at) => at > note.time - room && at < note.time + note.duration + room));
     }
 
-    function draw() {
+    /** Where the tune is for the user, who hears it slightly late. */
+    function heardPosition() {
         // Follow along is silent, so there is no sound to stay in step with.
-        const position = player.playing && !player.follow ? Math.max(sectionStart(), player.position - audioDelay() * player.speed) : player.position;
+        return player.playing && !player.follow
+            ? Math.max(sectionStart(), player.position - audioDelay() * player.speed)
+            : player.position;
+    }
+
+    function draw() {
+        const position = heardPosition();
         const next = new Set();
         // Nothing is lit while waiting at the start.
         if (player.playing || position > 0) {
@@ -318,10 +325,14 @@ export function startTune(keyEls) {
          * @param {number} midi
          */
         strike(midi) {
-            if (player.strike(midi)) {
+            const right = player.follow ? player.strike(midi) : isExpected(midi, heardPosition());
+            if (right) {
                 rightKeys.add(midi);
             } else {
                 rightKeys.delete(midi);
+            }
+            if (player.playing && !right) {
+                playWrong();
             }
         },
     };

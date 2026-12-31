@@ -73,6 +73,32 @@ export function onAudioStateChange(callback) {
     ctx.addEventListener("statechange", callback);
 }
 
+const WRONG_VOLUME = 0.2;
+let lastBuzz = -1;
+
+/** A short warning buzz for a wrong key: a square wave that flutters at half its own pitch. */
+export function playWrong() {
+    const now = ctx.currentTime;
+    if (now - lastBuzz < 0.08) {
+        return; // several wrong keys at once make one buzz
+    }
+    lastBuzz = now;
+    const tone = new OscillatorNode(ctx, { type: "square", frequency: 130.8 });
+    const flutter = new OscillatorNode(ctx, { frequency: 65.4 });
+    const depth = new GainNode(ctx, { gain: 0.5 });
+    const fluttered = new GainNode(ctx, { gain: 0.5 });
+    const highpass = new BiquadFilterNode(ctx, { type: "highpass", frequency: 330, Q: 0 });
+    const lowpass = new BiquadFilterNode(ctx, { type: "lowpass", frequency: 1200, Q: 0 });
+    const volume = new GainNode(ctx, { gain: WRONG_VOLUME });
+    volume.gain.setTargetAtTime(0, now + 0.15, 0.025);
+    flutter.connect(depth).connect(fluttered.gain);
+    tone.connect(fluttered).connect(highpass).connect(lowpass).connect(volume).connect(output);
+    for (const oscillator of [tone, flutter]) {
+        oscillator.start(now);
+        oscillator.stop(now + 0.35);
+    }
+}
+
 /** The clock that notes are scheduled on, in seconds. */
 export function audioTime() {
     return ctx.currentTime;
