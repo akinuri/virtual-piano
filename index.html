@@ -11,7 +11,7 @@
 <body>
     <main>
         <section id="tune" aria-label="Tune">
-            <div class="controls">
+            <div class="card controls">
                 <select id="song" aria-label="Song"></select>
                 <button id="play" type="button" disabled>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 4l13 8-13 8z"/><path class="pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
@@ -34,7 +34,9 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/><path class="sun outline" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
                 </button>
             </div>
-            <div id="sheet"><div id="drawing"></div></div>
+            <div class="card">
+                <div id="sheet"><div id="drawing"></div></div>
+            </div>
         </section>
         <div class="case">
             <div id="keys" class="loading" aria-label="Piano keys"></div>

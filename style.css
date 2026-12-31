@@ -11,6 +11,7 @@
     --ink: #2a2c31;
     --accent: #1f6fc9;
     --on-accent: #fff;
+    --shadow: 0 1px 3px rgb(0 0 0 / 0.1);
 }
 
 [data-theme="dark"] {
@@ -22,6 +23,7 @@
     --ink: #dcdee3;
     --accent: #7db4f5;
     --on-accent: #17181b;
+    --shadow: 0 1px 3px rgb(0 0 0 / 0.2); /* stronger, or it gets lost on dark */
 }
 
 * {
@@ -35,23 +37,22 @@ body {
     font: 15px/1.4 system-ui, sans-serif;
 }
 
-/* Sits above the centre: a quarter of the free space on top, the rest below. */
 main {
-    display: grid;
-    grid-template-rows: 1fr auto auto auto 3fr;
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 100dvh;
     padding: 16px;
 }
 
 #tune {
-    grid-row: 2;
     width: 100%;
     max-width: 1800px;
-    margin: 0 auto 16px;
+    margin: 0 auto;
+}
+
+.card {
+    margin-bottom: 20px;
     padding: 12px clamp(8px, 1.2vw, 20px);
     border-radius: 12px;
     background: var(--panel);
+    box-shadow: var(--shadow);
     color: var(--ink);
 }
 
@@ -136,6 +137,18 @@ button .outline {
     height: 100%;
     margin: 0;
     accent-color: var(--accent);
+}
+
+/* Phones on their side: fits everything on the screen. */
+@media (max-height: 450px) {
+    main {
+        padding-top: 8px;
+    }
+
+    .card {
+        margin-bottom: 8px;
+        padding-block: 6px;
+    }
 }
 
 /* Phones: keeps the controls on one line. */
@@ -223,19 +236,17 @@ button .outline {
 }
 
 .case {
-    grid-row: 3;
     width: 100%;
     max-width: 1800px;
     margin: 0 auto;
     padding: clamp(10px, 2vw, 32px) clamp(8px, 1.2vw, 20px) clamp(8px, 1.2vw, 20px);
     border-radius: 12px;
     background: var(--case);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+    box-shadow: var(--shadow);
 }
 
 #status {
     min-height: 1.4em;
-    grid-row: 4;
     margin: 16px 0 0;
     text-align: center;
 }
