@@ -19,7 +19,10 @@ const CODES = [
 ];
 
 const keysEl = document.getElementById("keys");
-const statusEl = document.getElementById("status");
+const deviceEl = document.getElementById("device");
+const messageEl = document.getElementById("message");
+const sustainEl = document.getElementById("sustain");
+const pitchEl = document.getElementById("pitch");
 
 /** @type {Map<number, HTMLElement>} */
 const keyEls = new Map();
@@ -157,22 +160,27 @@ function updateSustain(on) {
     showMidiStatus();
 }
 
+/** @param {number} amount -1 (wheel fully down) to 1 (fully up) */
+function updatePitchBend(amount) {
+    setPitchBend(amount);
+    pitchEl.style.setProperty("--bend", String(amount));
+    pitchEl.classList.toggle("on", Math.abs(amount) > 0.01);
+}
+
+/** Shows the connected keyboard on the piano itself. */
 function showMidiStatus() {
-    if (midiDevices.length === 0) {
-        statusEl.textContent = "";
-    } else if (isAudioRunning()) {
-        statusEl.textContent = `Connected: ${midiDevices.join(", ")}. Sustain: ${midiSustain ? "on" : "off"}`;
-    } else {
-        // A MIDI key doesn't count as an interaction, so the browser keeps the sound off.
-        statusEl.textContent = `Connected: ${midiDevices.join(", ")}. Click anywhere to turn on the sound.`;
-    }
+    const connected = midiDevices.length > 0;
+    keysEl.parentElement.classList.toggle("connected", connected);
+    deviceEl.textContent = midiDevices.join(", ");
+    sustainEl.classList.toggle("on", midiSustain);
+    // A MIDI key doesn't count as an interaction, so the browser keeps the sound off.
+    messageEl.textContent = connected && !isAudioRunning() ? "Click anywhere to turn on the sound" : "";
 }
 
 async function startMidi() {
     if (!navigator.requestMIDIAccess) {
         return;
     }
-    onAudioStateChange(showMidiStatus);
     try {
         await connectMidi({
             onNoteOn(note, velocity) {
@@ -185,21 +193,22 @@ async function startMidi() {
                 release(`midi${note}`);
             },
             onSustain: updateSustain,
-            onPitchBend: setPitchBend,
+            onPitchBend: updatePitchBend,
             onDevices(names) {
                 if (names.length < midiDevices.length) {
                     // Unplugged, maybe with keys down or the wheel turned.
                     updateSustain(false);
-                    setPitchBend(0);
+                    updatePitchBend(0);
                     releaseAll();
                 }
                 midiDevices = names;
                 showMidiStatus();
             },
         });
+        onAudioStateChange(showMidiStatus);
     } catch (error) {
         console.error(error);
-        statusEl.textContent = "MIDI access is blocked. Allow it in the browser's site settings.";
+        messageEl.textContent = "MIDI access is blocked. Allow it in the browser's site settings.";
     }
 }
 
@@ -212,5 +221,5 @@ try {
     startMidi();
 } catch (error) {
     console.error(error);
-    statusEl.textContent = "Couldn't load the piano sounds. Reload to try again.";
+    messageEl.textContent = "Couldn't load the piano sounds. Reload to try again.";
 }

@@ -39,9 +39,16 @@
             </div>
         </section>
         <div class="case">
+            <div class="bezel">
+                <div class="keyboard-info">
+                    <span id="device"></span>
+                    <span id="sustain" class="indicator">Sustain</span>
+                    <span id="pitch" class="indicator"><span class="wheel"></span>Pitch</span>
+                </div>
+                <span id="message" role="status"></span>
+            </div>
             <div id="keys" class="loading" aria-label="Piano keys"></div>
         </div>
-        <p id="status"></p>
     </main>
     <script src="vendor/abcjs-basic-min.js"></script>
     <script type="module" src="main.js"></script>
