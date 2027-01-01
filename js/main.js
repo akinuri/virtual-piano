@@ -3,6 +3,7 @@ import "./guide.js";
 import { connectMidi } from "./midi.js";
 import { setupScroll } from "./scroll.js";
 import { stepWithWheel } from "./slider.js";
+import { setupSpectrum } from "./spectrum.js";
 import { hideTooltips, setupTooltips } from "./tooltips.js";
 import { startTune } from "./tune.js";
 
@@ -294,6 +295,7 @@ async function startMidi() {
 }
 
 const scroll = setupScroll(keyEls);
+const spectrum = setupSpectrum(keyEls);
 const tune = startTune(keyEls);
 setupTooltips();
 
@@ -317,6 +319,7 @@ sizeEl.addEventListener("change", () => {
     buildKeys();
     scroll.reset();
     tune.keysChanged();
+    spectrum.keysChanged();
     loadSounds();
     sizeEl.blur(); // so Space plays instead of opening the list again
 });
@@ -331,6 +334,7 @@ function changeUsable() {
     updateUsable();
     buildKeys();
     tune.keysChanged();
+    spectrum.keysChanged();
 }
 
 usableEl.addEventListener("input", changeUsable);
@@ -359,6 +363,7 @@ PHONE.addEventListener("change", () => {
         releaseAll();
         buildKeys();
         tune.keysChanged();
+        spectrum.keysChanged();
     }
 });
 

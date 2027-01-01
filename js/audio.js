@@ -11,6 +11,14 @@ const ctx = new AudioContext({ latencyHint: "interactive" });
 const output = new DynamicsCompressorNode(ctx, { threshold: -12, ratio: 8, attack: 0.002 });
 output.connect(ctx.destination);
 
+/** Measure what the song and the user play. The sound goes through them unchanged. */
+export const analysers = {
+    song: new AnalyserNode(ctx, { fftSize: 16384, smoothingTimeConstant: 0.5 }),
+    user: new AnalyserNode(ctx, { fftSize: 16384, smoothingTimeConstant: 0.5 }),
+};
+analysers.song.connect(output);
+analysers.user.connect(output);
+
 // Shifts the pitch of every note the user holds.
 const bend = new ConstantSourceNode(ctx, { offset: 0 });
 bend.start();
@@ -118,9 +126,10 @@ export function audioDelay() {
  * @param {number} midi
  * @param {number} velocity How hard the key was hit, 0 to 1
  * @param {number} when 0 is now
+ * @param {AnalyserNode} analyser
  * @returns {Voice | undefined}
  */
-function startVoice(midi, velocity, when) {
+function startVoice(midi, velocity, when, analyser) {
     const root = [midi, midi - 1, midi + 1].find((note) => samples.has(note));
     if (root === undefined) {
         return;
@@ -128,7 +137,7 @@ function startVoice(midi, velocity, when) {
     const { buffer, start } = samples.get(root);
     const source = new AudioBufferSourceNode(ctx, { buffer, playbackRate: 2 ** ((midi - root) / 12) });
     const gain = new GainNode(ctx, { gain: velocity ** 1.5 });
-    source.connect(gain).connect(output);
+    source.connect(gain).connect(analyser);
     source.start(when, start);
     return { source, gain };
 }
@@ -149,7 +158,7 @@ function endVoice(voice, when, release) {
  */
 export function noteOn(midi, velocity = 1) {
     noteOff(midi);
-    const voice = startVoice(midi, velocity, 0);
+    const voice = startVoice(midi, velocity, 0, analysers.user);
     if (!voice) {
         return;
     }
@@ -178,7 +187,7 @@ export function noteOff(midi) {
  * @param {number} duration
  */
 export function scheduleNote(midi, velocity, when, duration) {
-    const voice = startVoice(midi, velocity, when);
+    const voice = startVoice(midi, velocity, when, analysers.song);
     if (voice) {
         endVoice(voice, when + duration, RELEASE);
     }

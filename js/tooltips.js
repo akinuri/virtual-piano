@@ -33,6 +33,7 @@ const TOOLTIPS = {
     "#pitch": "Your keyboard's pitch wheel: bends the notes up or down",
     ".ring": "How long your notes ring after you let go",
     ".usable": "Greys out the keys a smaller keyboard doesn't have",
+    "#sound-graph": "Sound graph: how loud each pitch is, above its key",
     "#lower-keys": hiddenName,
     "#higher-keys": hiddenName,
 };
