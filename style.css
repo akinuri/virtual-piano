@@ -423,6 +423,12 @@ button[aria-pressed="true"] {
     box-shadow: 1px 2px 3px rgb(0 0 0 / 0.4);
 }
 
+.middle-c {
+    font-weight: 700;
+    text-decoration: underline dotted;
+    text-underline-offset: 0.25em;
+}
+
 /* Drawn, but not on the user's keyboard. */
 .white.disabled {
     background: #a3a5ab;

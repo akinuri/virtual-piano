@@ -26,6 +26,7 @@ const BLACK_OFFSETS = { 1: -0.1, 3: 0.1, 6: -0.14, 8: 0, 10: 0.14 };
 
 const WHITE_NAMES = { 0: "C", 2: "D", 4: "E", 5: "F", 7: "G", 9: "A", 11: "B" };
 
+const MIDDLE_C = 60;
 const FIRST_CODE_OCTAVE = 2;
 // One computer key per white key from C2 up, so a key plays the same note on every size. Physical positions, so any layout works.
 const CODES = [
@@ -81,6 +82,7 @@ function buildKeys() {
             el.style.left = `${(whites + offset - BLACK_WIDTH / 2) / whiteCount * 100}%`;
         }
         el.classList.toggle("disabled", disabled);
+        el.classList.toggle("middle-c", midi === MIDDLE_C);
         keyEls.set(midi, el);
         keysEl.append(el);
     }
