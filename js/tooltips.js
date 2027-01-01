@@ -24,6 +24,7 @@ const TOOLTIPS = {
     "#close-guide": hiddenName,
     "#theme": () => document.documentElement.dataset.theme === "dark" ? "Light theme" : "Dark theme",
     "#names": hiddenName,
+    "#count": "Beat count. Faint: no new note. &: halfway to the next beat. a: just before it",
     "#help": hiddenName,
     "#resize-dictionary": hiddenName,
     "#close-dictionary": hiddenName,

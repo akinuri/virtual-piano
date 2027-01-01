@@ -250,7 +250,7 @@ button.small {
         display: grid;
         align-items: center;
         /* As tall as the sheet at full width, so the piano doesn't move when the sheet gets narrower. */
-        height: calc((100cqw - 2 * var(--card-x)) * 205 / 1430 + 2 * var(--card-y));
+        height: calc((100cqw - 2 * var(--card-x)) * 221 / 1430 + 2 * var(--card-y));
     }
 
     .docked #sheet-card {
@@ -444,7 +444,7 @@ dialog::backdrop {
 #sheet {
     display: grid;
     align-items: center;
-    aspect-ratio: 1430 / 205; /* the same for every song, so the piano never moves */
+    aspect-ratio: 1430 / 221; /* the same for every song, so the piano never moves */
     cursor: pointer;
     touch-action: pan-y;
     user-select: none;
@@ -460,7 +460,8 @@ dialog::backdrop {
     overflow: visible;
 }
 
-.names {
+.names,
+.count {
     display: none;
     fill: currentColor;
     stroke: none;
@@ -469,8 +470,13 @@ dialog::backdrop {
     text-anchor: middle;
 }
 
-.show-names .names {
+.show-names .names,
+.show-count .count {
     display: inline;
+}
+
+.count .faint {
+    opacity: 0.45;
 }
 
 .playhead {
