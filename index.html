@@ -83,7 +83,12 @@
                 </div>
                 <span id="message" role="status"></span>
                 <div class="keys-controls">
-                    <label class="usable">
+                    <label class="ring keys-slider">
+                        Sustain
+                        <input id="ring" type="range" aria-label="Sustain" min="0" max="10" step="1" value="0">
+                        <span id="ring-value"></span>
+                    </label>
+                    <label class="usable keys-slider">
                         <span class="usable-label">Usable keys</span>
                         <input id="usable" type="range" aria-label="Usable keys" min="0" step="1" list="usable-ticks">
                         <span id="usable-value"></span>

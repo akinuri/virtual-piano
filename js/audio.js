@@ -16,6 +16,7 @@ const bend = new ConstantSourceNode(ctx, { offset: 0 });
 bend.start();
 
 let sustain = false;
+let ring = 0; // seconds a note goes on after its key is released
 
 /** @type {Map<number, { buffer: AudioBuffer, start: number }>} */
 const samples = new Map();
@@ -165,7 +166,8 @@ export function noteOff(midi) {
         return;
     }
     voices.delete(midi);
-    endVoice(voice, ctx.currentTime, sustain ? SUSTAIN_RELEASE : RELEASE);
+    // It fades evenly, and after 4 times the release almost nothing is left.
+    endVoice(voice, ctx.currentTime, sustain ? SUSTAIN_RELEASE : Math.max(RELEASE, ring / 4));
 }
 
 /**
@@ -192,8 +194,13 @@ export function silence(voice) {
     endVoice(voice, ctx.currentTime, 0.02);
 }
 
+/** @param {number} seconds How long notes ring after their key is released, unless the keyboard's own sustain is on. 0 is off */
+export function setRing(seconds) {
+    ring = seconds;
+}
+
 /**
- * Sustained notes ring longer after their key is released.
+ * The keyboard's pedal or button: notes ring longer after their key is released.
  * @param {boolean} on
  */
 export function setSustain(on) {

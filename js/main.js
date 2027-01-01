@@ -1,4 +1,4 @@
-import { isAudioRunning, loadSamples, noteOff, noteOn, onAudioStateChange, setPitchBend, setSustain, unlockAudio } from "./audio.js";
+import { isAudioRunning, loadSamples, noteOff, noteOn, onAudioStateChange, setPitchBend, setRing, setSustain, unlockAudio } from "./audio.js";
 import "./guide.js";
 import { connectMidi } from "./midi.js";
 import { setupScroll } from "./scroll.js";
@@ -20,6 +20,7 @@ const KEYBOARDS = {
 const SIZES = Object.keys(KEYBOARDS);
 const DEFAULT_SIZE = "61";
 const USABLE_KEY = "virtual-piano.usable-keys";
+const RING_KEY = "virtual-piano.sustain";
 const SIZE_KEY = "virtual-piano.keys";
 const PHONE = matchMedia("(max-width: 700px), (max-height: 450px)"); // the same as in style.css
 const BLACK_WIDTH = 0.58; // of a white key
@@ -41,6 +42,8 @@ const keysEl = document.getElementById("keys");
 const sizeEl = /** @type {HTMLSelectElement} */ (document.getElementById("size"));
 const usableEl = /** @type {HTMLInputElement} */ (document.getElementById("usable"));
 const usableValueEl = document.getElementById("usable-value");
+const ringEl = /** @type {HTMLInputElement} */ (document.getElementById("ring"));
+const ringValueEl = document.getElementById("ring-value");
 const deviceEl = document.getElementById("device");
 const messageEl = document.getElementById("message");
 const sustainEl = document.getElementById("sustain");
@@ -331,6 +334,20 @@ function changeUsable() {
 
 usableEl.addEventListener("input", changeUsable);
 stepWithWheel(usableEl, changeUsable);
+
+/** Applies the slider, which also keeps the value in range. Only phones have it, so elsewhere it's off. */
+function updateRing() {
+    setRing(PHONE.matches ? ringEl.valueAsNumber : 0);
+    ringValueEl.textContent = ringEl.valueAsNumber === 0 ? "Off" : `${ringEl.value} s`;
+    localStorage.setItem(RING_KEY, ringEl.value);
+}
+
+ringEl.addEventListener("input", updateRing);
+PHONE.addEventListener("change", updateRing);
+stepWithWheel(ringEl, updateRing);
+ringEl.value = localStorage.getItem(RING_KEY) ?? "0";
+updateRing();
+
 PHONE.addEventListener("change", () => {
     const before = usableEl.value;
     updateUsable();
