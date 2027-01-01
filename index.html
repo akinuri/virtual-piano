@@ -25,10 +25,12 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="outline" d="M5 22h14M5 2h14M17 22v-4a2 2 0 0 0-.6-1.5L12 12l-4.4 4.5A2 2 0 0 0 7 18v4M7 2v4a2 2 0 0 0 .6 1.5L12 12l4.4-4.5A2 2 0 0 0 17 6V2"/></svg>
                     <span>Follow along</span>
                 </button>
-                <button id="clear-section" type="button" aria-label="Clear section" disabled>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="outline" d="M6 6l12 12M18 6L6 18"/></svg>
-                    <span>Clear section</span>
-                </button>
+                <div id="clear-section-area">
+                    <button id="clear-section" type="button" aria-label="Clear section" disabled>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="outline" d="M6 6l12 12M18 6L6 18"/></svg>
+                        <span>Clear section</span>
+                    </button>
+                </div>
                 <label class="speed">
                     Speed
                     <input id="speed" type="range" min="25" max="150" step="5" value="100">
@@ -98,6 +100,8 @@
         </div>
     </main>
     <script src="vendor/abcjs-basic-min.js"></script>
+    <script src="vendor/popper.min.js"></script>
+    <script src="vendor/tippy-bundle.umd.min.js"></script>
     <script type="module" src="main.js"></script>
 </body>
 </html>

@@ -94,6 +94,21 @@ button:disabled {
     opacity: 0.4;
 }
 
+/* A disabled button gets no mouse events, so the area around it shows the tooltip. */
+#clear-section:disabled {
+    pointer-events: none;
+}
+
+.tippy-box[data-theme~="app"] {
+    background: var(--ink);
+    color: var(--panel);
+    font-size: 13px;
+}
+
+.tippy-box[data-theme~="app"] .tippy-arrow {
+    color: var(--ink);
+}
+
 button svg {
     flex: none;
     width: 18px;
@@ -244,6 +259,7 @@ button.small {
     border: 0;
     border-radius: 12px;
     outline: none;
+    overflow: visible; /* for the tooltips */
     background: var(--panel);
     box-shadow: var(--shadow);
     color: var(--ink);

@@ -2,6 +2,7 @@ import { isAudioRunning, loadSamples, noteOff, noteOn, onAudioStateChange, setPi
 import { connectMidi } from "./midi.js";
 import { setupScroll } from "./scroll.js";
 import { stepWithWheel } from "./slider.js";
+import { hideTooltips, setupTooltips } from "./tooltips.js";
 import { startTune } from "./tune.js";
 
 /**
@@ -57,6 +58,7 @@ function buildKeys() {
     const notes = Array.from({ length: last - first + 1 }, (_, i) => first + i);
     const whiteCount = notes.filter((midi) => midi % 12 in WHITE_NAMES).length;
     keysEl.style.setProperty("--whites", String(whiteCount));
+    hideTooltips();
     keysEl.replaceChildren();
     keyEls.clear();
     codeToMidi.clear();
@@ -272,6 +274,7 @@ async function startMidi() {
 
 const scroll = setupScroll(keyEls);
 const tune = startTune(keyEls);
+setupTooltips();
 
 /** Loads the sounds of the current keyboard size. */
 async function loadSounds() {

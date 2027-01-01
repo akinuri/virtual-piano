@@ -28,7 +28,7 @@ npx http-server
 
 Piano sounds: [Salamander Grand Piano](https://github.com/Tonejs/audio/tree/master/salamander) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
-Sheet music: [abcjs](https://www.abcjs.net/), MIT.
+Sheet music: [abcjs](https://www.abcjs.net/), MIT. Tooltips: [Tippy.js](https://atomiks.github.io/tippyjs/), MIT.
 
 ## Screenshot
 

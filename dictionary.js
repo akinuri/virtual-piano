@@ -1,5 +1,7 @@
 // Explains the symbols on the sheet to someone who can't read music yet.
 
+import { hideTooltips } from "./tooltips.js";
+
 const SCALE = 1.1;
 const MAX_HEIGHT = 64; // px, for a picture
 const OPEN_KEY = "virtual-piano.dictionary";
@@ -159,6 +161,7 @@ export function fillDictionary(sheet) {
 
 /** @param {"closed" | "docked" | "popup"} state Docked is next to the sheet */
 function show(state) {
+    hideTooltips();
     dialogEl.close();
     if (state === "docked") {
         dialogEl.show();
