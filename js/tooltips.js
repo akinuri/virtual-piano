@@ -23,6 +23,7 @@ const TOOLTIPS = {
     "#open-guide": hiddenName,
     "#close-guide": hiddenName,
     "#theme": () => document.documentElement.dataset.theme === "dark" ? "Light theme" : "Dark theme",
+    "#drag-scroll": "When on, dragging scrolls the sheet instead of marking a part",
     "#names": hiddenName,
     "#count": "Beat count. Faint: no new note. &: halfway to the next beat. a: just before it",
     "#help": hiddenName,

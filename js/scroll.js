@@ -1,11 +1,15 @@
 // On narrow screens only part of the keys and the sheet fits. This keeps the right part in view.
 
 const NARROW = matchMedia("(max-width: 700px)"); // the same as in style.css
+const NARROW_TOUCH = matchMedia("(max-width: 700px) and (pointer: coarse)"); // the same as in style.css
+const DRAG_KEY = "virtual-piano.drag-scrolls";
 const START_KEY = 65; // F4: shows middle C and the usual melody range
 const SCROLL_TIME = 500; // ms to let a smooth scroll finish
+const LOOK_TIME = 2000; // ms to look around after scrolling the sheet by hand
 
 const keysEl = document.getElementById("keys-scroll");
 const sheetEl = document.getElementById("sheet-scroll");
+const dragEl = document.getElementById("drag-scroll");
 const lowerEl = /** @type {HTMLButtonElement} */ (document.getElementById("lower-keys"));
 const higherEl = /** @type {HTMLButtonElement} */ (document.getElementById("higher-keys"));
 
@@ -60,6 +64,34 @@ export function showKey(key) {
 }
 
 let sheetScrollEnd = 0;
+let shown = ""; // where the playhead was the last time
+
+/** Whether dragging the sheet scrolls it, instead of marking a section. */
+export function dragScrolls() {
+    return NARROW_TOUCH.matches && sheetEl.classList.contains("drag-scrolls");
+}
+
+/** @param {boolean} on */
+function setDragScrolls(on) {
+    sheetEl.classList.toggle("drag-scrolls", on);
+    dragEl.setAttribute("aria-pressed", String(on));
+    localStorage.setItem(DRAG_KEY, String(on));
+}
+
+dragEl.addEventListener("click", () => setDragScrolls(!sheetEl.classList.contains("drag-scrolls")));
+dragEl.addEventListener("mousedown", (event) => event.preventDefault());
+// The playhead and the edges of a section can still be dragged.
+sheetEl.addEventListener("touchstart", (event) => {
+    if (dragScrolls() && event.target.closest(".handle, .edge")) {
+        event.preventDefault();
+    }
+}, { passive: false });
+sheetEl.addEventListener("touchmove", () => {
+    if (dragScrolls()) {
+        sheetScrollEnd = performance.now() + LOOK_TIME;
+    }
+}, { passive: true });
+setDragScrolls(localStorage.getItem(DRAG_KEY) === "true");
 
 /**
  * Turns the sheet like a page when the playhead gets near its side.
@@ -70,6 +102,12 @@ export function showPlayhead(progress) {
         return;
     }
     const { clientWidth, scrollWidth, scrollLeft } = sheetEl;
+    // While it waits, the sheet stays where the user scrolled it.
+    const now = `${progress} ${clientWidth}`;
+    if (now === shown) {
+        return;
+    }
+    shown = now;
     const x = progress * scrollWidth;
     const max = scrollWidth - clientWidth;
     const target = Math.min(max, Math.max(0, x - clientWidth * 0.2));

@@ -49,6 +49,9 @@
                         <div id="sheet"><div id="drawing"></div></div>
                     </div>
                     <div class="sheet-buttons">
+                        <button id="drag-scroll" class="small" type="button" aria-label="Scroll by dragging" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="outline" d="M7 7l-5 5 5 5M17 7l5 5-5 5M2 12h20"/></svg>
+                        </button>
                         <button id="names" class="small" type="button" aria-label="Note names" aria-pressed="false">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path class="outline" d="M9 17V3M13 21l4.5-11L22 21M14.5 17.5h6"/><ellipse cx="5.5" cy="17.5" rx="4" ry="3"/></svg>
                         </button>
@@ -130,7 +133,7 @@
                 <h3>Sheet</h3>
                 <dl>
                     <div><dt>Click or tap</dt><dd>Jump to a note.</dd></div>
-                    <div><dt>Drag</dt><dd>Mark a part, to play or loop only that. Drag its edges to resize it.</dd></div>
+                    <div><dt>Drag</dt><dd>Mark a part, to play or loop only that. Drag its edges to resize it. On a phone held upright, the ↔ button makes dragging scroll the sheet instead.</dd></div>
                     <div><dt>Mouse wheel</dt><dd>Go note by note.</dd></div>
                 </dl>
             </section>

@@ -324,6 +324,21 @@ button[aria-pressed="true"] {
     gap: 8px;
 }
 
+/* Only where the sheet is wider than the screen. See scroll.js. */
+#drag-scroll {
+    display: none;
+}
+
+@media (max-width: 700px) and (pointer: coarse) {
+    #drag-scroll {
+        display: flex;
+    }
+
+    .drag-scrolls > #sheet {
+        touch-action: pan-x pan-y;
+    }
+}
+
 button.small {
     justify-content: center;
     width: 32px;
@@ -941,6 +956,11 @@ dialog::backdrop {
     #keys-scroll {
         overflow: auto hidden;
         scrollbar-width: none;
+    }
+
+    /* Below the buttons, or they cover the playhead */
+    #sheet-scroll {
+        margin-top: 24px;
     }
 
     #sheet {

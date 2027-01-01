@@ -1,7 +1,7 @@
 import { audioDelay, playWrong, unlockAudio } from "./audio.js";
 import { fillDictionary } from "./dictionary.js";
 import { createPlayer } from "./player.js";
-import { showKey, showPlayhead } from "./scroll.js";
+import { dragScrolls, showKey, showPlayhead } from "./scroll.js";
 import { createSheet } from "./sheet.js";
 import { stepWithWheel } from "./slider.js";
 import { songs } from "./songs.js";
@@ -279,7 +279,7 @@ export function startTune(keyEls) {
             }
             return;
         }
-        if (drag.range || moved) {
+        if ((drag.range || moved) && !dragScrolls()) {
             // Dragging back to the first note cancels.
             drag.range = stop === drag.stop
                 ? null
