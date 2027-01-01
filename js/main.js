@@ -234,7 +234,7 @@ function updatePitchBend(amount) {
 function showMidiStatus() {
     const connected = midiDevices.length > 0;
     keysEl.closest(".case").classList.toggle("connected", connected);
-    deviceEl.textContent = midiDevices.join(", ");
+    deviceEl.textContent = midiDevices.join(", ") || "No keyboard connected";
     sustainEl.classList.toggle("on", midiSustain);
     // A MIDI key doesn't count as an interaction, so the browser keeps the sound off.
     messageEl.textContent = connected && !isAudioRunning() ? "Click anywhere to turn on the sound" : "";

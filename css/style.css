@@ -594,22 +594,22 @@ dialog::backdrop {
 
 #device {
     overflow: hidden;
+    opacity: 0.45;
+    text-overflow: ellipsis;
+}
+
+.connected #device {
     color: #e4e6ea;
     font-weight: 600;
     letter-spacing: 0.08em;
-    text-overflow: ellipsis;
+    opacity: 1;
 }
 
 .indicator {
     display: flex;
     align-items: center;
     gap: 8px;
-    visibility: hidden;
     opacity: 0.45;
-}
-
-.connected .indicator {
-    visibility: visible;
 }
 
 /* The lamp */
