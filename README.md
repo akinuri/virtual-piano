@@ -14,7 +14,7 @@ A piano in the browser, with 49, 61, 76 or 88 keys. The Usable keys slider shows
 
 ## Add a tune
 
-Tunes are text in [ABC notation](https://abcnotation.com), in [songs.js](songs.js).
+Tunes are text in [ABC notation](https://abcnotation.com), in [js/songs.js](js/songs.js).
 
 ## Run
 
@@ -32,4 +32,4 @@ Sheet music: [abcjs](https://www.abcjs.net/), MIT. Tooltips: [Tippy.js](https://
 
 ## Screenshot
 
-![Virtual Piano](screenshot.png)
+![Virtual Piano](docs/screenshot.png)
