@@ -5,7 +5,7 @@ import { analysers } from "./audio.js";
 const SHOWN_KEY = "virtual-piano.sound-graph";
 const MIN_DB = -85;
 const MAX_DB = -30;
-const TOP = 6; // px
+const TOP = 20; // px, for the numbers on the lines
 const MAX_PEAKS = 5;
 const PEAK_RANGE = 30; // dB below the loudest peak
 const PEAK_PROMINENCE = 12; // dB above the valleys around it
@@ -24,6 +24,7 @@ const sounds = [
     { analyser: analysers.song, color: style.getPropertyValue("--sounding") },
     { analyser: analysers.user, color: style.getPropertyValue("--pressed") },
 ].map((sound) => ({ ...sound, bins: new Float32Array(sound.analyser.frequencyBinCount) }));
+const [song, user] = sounds;
 const binHz = analysers.song.context.sampleRate / analysers.song.fftSize;
 
 /** @param {number} midi */
@@ -131,12 +132,24 @@ export function setupSpectrum(keyEls) {
         return height - level * (height - TOP);
     }
 
-    /** A line at each C. */
-    function drawMarks() {
-        ctx.fillStyle = "rgb(255 255 255 / 0.1)";
-        for (const midi of keyEls.keys()) {
-            if (midi % 12 === 0) {
-                ctx.fillRect(Math.round(toX(midi)), TOP, 1, height - TOP);
+    /**
+     * A line at what each playing key should sound like.
+     * @param {HTMLElement[]} playing
+     */
+    function drawLines(playing) {
+        let free = 0; // where the next number fits
+        for (const el of playing) {
+            const x = toX(Number(el.dataset.midi));
+            const text = `${el.dataset.hz} Hz`;
+            const half = ctx.measureText(text).width / 2;
+            const textX = Math.min(width - half, Math.max(half, x));
+            ctx.fillStyle = el.classList.contains("pressed") ? user.color : song.color;
+            ctx.globalAlpha = 0.6;
+            ctx.fillRect(x - 0.5, TOP - 4, 1, height - TOP + 4);
+            ctx.globalAlpha = 1;
+            if (textX - half >= free) {
+                ctx.fillText(text, textX, 11);
+                free = textX + half + 6;
             }
         }
     }
@@ -196,18 +209,19 @@ export function setupSpectrum(keyEls) {
             analyser.getFloatFrequencyData(bins);
             return bins.subarray(Math.floor(positions[0]), Math.ceil(positions.at(-1))).some((db) => db > MIN_DB);
         });
-        if (active.length === 0 && !drawn) {
+        const playing = [...keyEls.values()].filter((el) => el.matches(".pressed, .sounding"));
+        if (active.length === 0 && playing.length === 0 && !drawn) {
             return;
         }
-        drawn = active.length > 0;
+        drawn = active.length > 0 || playing.length > 0;
         ctx.clearRect(0, 0, width, height);
         ctx.font = FONT;
         ctx.textAlign = "center";
-        drawMarks();
         const peaks = active.flatMap(({ bins, color }) => {
             drawCurve(bins, color);
             return findPeaks(bins, positions[0], positions.at(-1)).map((peak) => ({ ...peak, color }));
         });
+        drawLines(playing);
         peaks.sort((a, b) => b.db - a.db);
         /** @type {{ x: number, y: number, half: number }[]} */
         const labels = [];
