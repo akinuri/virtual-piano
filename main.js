@@ -1,4 +1,5 @@
 import { isAudioRunning, loadSamples, noteOff, noteOn, onAudioStateChange, setPitchBend, setSustain, unlockAudio } from "./audio.js";
+import "./guide.js";
 import { connectMidi } from "./midi.js";
 import { setupScroll } from "./scroll.js";
 import { stepWithWheel } from "./slider.js";

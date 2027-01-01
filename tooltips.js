@@ -20,6 +20,8 @@ const TOOLTIPS = {
             ? "To play only a part of the song, drag across the sheet"
             : withName(button, "Key: Esc");
     },
+    "#open-guide": hiddenName,
+    "#close-guide": hiddenName,
     "#theme": () => document.documentElement.dataset.theme === "dark" ? "Light theme" : "Dark theme",
     "#names": hiddenName,
     "#help": hiddenName,
