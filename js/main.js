@@ -335,15 +335,14 @@ function changeUsable() {
 usableEl.addEventListener("input", changeUsable);
 stepWithWheel(usableEl, changeUsable);
 
-/** Applies the slider, which also keeps the value in range. Only phones have it, so elsewhere it's off. */
+/** Applies the slider, which also keeps the value in range. */
 function updateRing() {
-    setRing(PHONE.matches ? ringEl.valueAsNumber : 0);
+    setRing(ringEl.valueAsNumber);
     ringValueEl.textContent = ringEl.valueAsNumber === 0 ? "Off" : `${ringEl.value} s`;
     localStorage.setItem(RING_KEY, ringEl.value);
 }
 
 ringEl.addEventListener("input", updateRing);
-PHONE.addEventListener("change", updateRing);
 stepWithWheel(ringEl, updateRing);
 ringEl.value = localStorage.getItem(RING_KEY) ?? "0";
 updateRing();

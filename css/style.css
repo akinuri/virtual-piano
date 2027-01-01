@@ -675,10 +675,6 @@ dialog::backdrop {
     width: 4ch;
 }
 
-.ring {
-    display: none;
-}
-
 #size {
     height: 28px;
     padding: 0 6px;
@@ -864,17 +860,15 @@ dialog::backdrop {
     background: #cf4f4f;
 }
 
-/* Phones, both ways. They have the sustain slider, others the usable keys. See main.js. */
+/* Phones, both ways. See main.js. */
 @media (max-width: 700px), (max-height: 450px) {
     .usable {
         display: none;
     }
+}
 
-    .ring {
-        display: flex;
-    }
-
-    /* Less room: a message takes the place of the keyboard's info. */
+/* Less room: a message takes the place of the keyboard's info. */
+@media (max-width: 1200px) {
     .bezel {
         grid-template-columns: 1fr auto;
     }
@@ -894,9 +888,17 @@ dialog::backdrop {
 }
 
 /* Not enough room next to the keyboard's name. */
-@media (min-width: 701px) and (max-width: 1000px) {
+@media (min-width: 701px) and (max-width: 1000px) and (min-height: 451px) {
     .usable-label {
         display: none;
+    }
+
+    .keyboard-info {
+        gap: 16px;
+    }
+
+    .keys-slider input {
+        width: 64px;
     }
 }
 
