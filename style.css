@@ -204,10 +204,12 @@ button[aria-pressed="true"] {
     margin-bottom: 0;
 }
 
-#help {
+.sheet-buttons {
     position: absolute;
     top: 8px;
     right: 8px;
+    display: flex;
+    gap: 8px;
 }
 
 button.small {
@@ -364,6 +366,23 @@ button.small {
 #sheet .sounding {
     fill: var(--accent);
     color: var(--accent);
+}
+
+#sheet svg {
+    overflow: visible;
+}
+
+.names {
+    display: none;
+    fill: currentColor;
+    stroke: none;
+    font: 13px system-ui, sans-serif;
+    pointer-events: none;
+    text-anchor: middle;
+}
+
+.show-names .names {
+    display: inline;
 }
 
 .playhead {

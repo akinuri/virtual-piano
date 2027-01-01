@@ -3,13 +3,47 @@
  * @property {number} time Seconds from the start of the tune
  * @property {number} duration Seconds
  * @property {number[]} pitches MIDI notes, several for a chord
+ * @property {string[]} names Like the pitches, as written on the sheet
  * @property {number} hand 0 is right, 1 is left
  * @property {SVGGElement} el The note on the sheet
  * @property {number} x Position on the sheet
  */
 
 const NOTEHEAD_CENTRE = 5;
+const NAME_GAP = 11; // from the lowest note of a staff to the line its names stand on
 const SECTION_MARGIN = 12; // space before the first note of a section
+
+/**
+ * @param {number} step Lines and spaces above middle C
+ * @param {number} midi
+ */
+function noteName(step, midi) {
+    const index = ((step % 7) + 7) % 7;
+    const natural = 60 + Math.floor(step / 7) * 12 + [0, 2, 4, 5, 7, 9, 11][index];
+    return "CDEFGAB"[index] + (midi > natural ? "♯" : midi < natural ? "♭" : "");
+}
+
+/**
+ * Writes the name of each note below its staff. Chords get several, left to right like the keys.
+ * @param {SVGSVGElement} svg
+ * @param {TuneNote[]} notes
+ */
+function addNames(svg, notes) {
+    const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    group.classList.add("names");
+    const bottoms = [0, 1].map((hand) => Math.max(...notes.filter((note) => note.hand === hand).map(({ el }) => {
+        const { y, height } = el.getBBox();
+        return y + height;
+    })));
+    for (const { names, hand, x } of notes) {
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", String(x));
+        text.setAttribute("y", String(bottoms[hand] + NAME_GAP));
+        text.textContent = names.join(" ");
+        group.append(text);
+    }
+    svg.append(group);
+}
 
 /**
  * Draws a tune as sheet music (one long line) and reads the notes back from the drawing,
@@ -41,6 +75,7 @@ export function createSheet(container, abc) {
                 time: item.currentTrackMilliseconds / 1000,
                 duration: item.midiPitches[0].duration,
                 pitches: item.midiPitches.map((pitch) => pitch.pitch),
+                names: item.pitches.map(({ pitch }, i) => noteName(pitch, item.midiPitches[i].pitch)),
                 hand,
                 el,
                 x: el.getBBox().x + NOTEHEAD_CENTRE,
@@ -56,8 +91,10 @@ export function createSheet(container, abc) {
         note.duration *= wholeNote;
     }
 
+    container.style.overflow = "visible"; // the note names can reach a little below the drawing
     const svg = container.querySelector("svg");
     const { width, height } = svg.viewBox.baseVal;
+    addNames(svg, notes);
 
     /** Where the playhead can jump to, left to right. */
     const stops = notes.filter((note, i) => i === 0 || note.time - notes[i - 1].time > 0.001)

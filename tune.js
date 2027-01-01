@@ -9,6 +9,7 @@ import { songs } from "./songs.js";
 const SONG_KEY = "virtual-piano.song";
 const LOOP_KEY = "virtual-piano.loop";
 const FOLLOW_KEY = "virtual-piano.follow";
+const NAMES_KEY = "virtual-piano.names";
 const SPEED_KEY = "virtual-piano.speed";
 const KEY_GAP = 0.06; // seconds; keys lift slightly early, so repeated notes are visible
 const TIMING_ROOM = 0.25; // seconds the user can be early or late
@@ -22,6 +23,7 @@ const songEl = /** @type {HTMLSelectElement} */ (document.getElementById("song")
 const playEl = /** @type {HTMLButtonElement} */ (document.getElementById("play"));
 const loopEl = document.getElementById("loop");
 const followEl = document.getElementById("follow");
+const namesEl = document.getElementById("names");
 const clearEl = /** @type {HTMLButtonElement} */ (document.getElementById("clear-section"));
 const speedEl = /** @type {HTMLInputElement} */ (document.getElementById("speed"));
 const speedValueEl = document.getElementById("speed-value");
@@ -159,6 +161,13 @@ export function startTune(keyEls) {
         localStorage.setItem(FOLLOW_KEY, String(on));
     }
 
+    /** @param {boolean} on */
+    function setNames(on) {
+        sheetEl.classList.toggle("show-names", on);
+        namesEl.setAttribute("aria-pressed", String(on));
+        localStorage.setItem(NAMES_KEY, String(on));
+    }
+
     /** Applies the slider, which also keeps the value in range. */
     function updateSpeed() {
         player.speed = speedEl.valueAsNumber / 100;
@@ -176,6 +185,7 @@ export function startTune(keyEls) {
     playEl.addEventListener("click", togglePlay);
     loopEl.addEventListener("click", () => setLoop(!player.loop));
     followEl.addEventListener("click", () => setFollow(!player.follow));
+    namesEl.addEventListener("click", () => setNames(!sheetEl.classList.contains("show-names")));
     window.addEventListener("keydown", (event) => {
         // A focused button or list handles Space itself.
         if (event.code !== "Space" || event.target.matches?.("button, select, :modal")) {
@@ -186,7 +196,7 @@ export function startTune(keyEls) {
             togglePlay();
         }
     });
-    for (const button of [playEl, loopEl, followEl, clearEl]) {
+    for (const button of [playEl, loopEl, followEl, clearEl, namesEl]) {
         // Clicking doesn't take focus, so Space keeps meaning play / pause.
         button.addEventListener("mousedown", (event) => event.preventDefault());
     }
@@ -312,6 +322,7 @@ export function startTune(keyEls) {
     }
     loopEl.setAttribute("aria-pressed", String(localStorage.getItem(LOOP_KEY) === "true"));
     followEl.setAttribute("aria-pressed", String(localStorage.getItem(FOLLOW_KEY) === "true"));
+    setNames(localStorage.getItem(NAMES_KEY) === "true");
     speedEl.value = localStorage.getItem(SPEED_KEY) ?? "100";
     loadSong();
 
