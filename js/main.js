@@ -21,6 +21,7 @@ const SIZES = Object.keys(KEYBOARDS);
 const DEFAULT_SIZE = "61";
 const USABLE_KEY = "virtual-piano.usable-keys";
 const SIZE_KEY = "virtual-piano.keys";
+const PHONE = matchMedia("(max-width: 700px), (max-height: 450px)"); // the same as in style.css
 const BLACK_WIDTH = 0.58; // of a white key
 
 // Black key centre, relative to the line between its two white keys (as on a real keyboard).
@@ -125,10 +126,10 @@ function releaseAll() {
     }
 }
 
-/** Fits the slider to the current size: its right end is all of the keys. */
+/** Fits the slider to the current size: its right end is all of the keys. Phones have no slider, so there it's always all. */
 function updateUsable() {
     const max = SIZES.indexOf(sizeEl.value);
-    const saved = SIZES.indexOf(localStorage.getItem(USABLE_KEY));
+    const saved = PHONE.matches ? -1 : SIZES.indexOf(localStorage.getItem(USABLE_KEY));
     usableEl.max = String(max);
     usableEl.value = String(saved === -1 ? max : Math.min(saved, max));
     usableEl.list.replaceChildren(...SIZES.slice(0, max + 1).map((_, i) => new Option("", String(i))));
@@ -317,6 +318,15 @@ function changeUsable() {
 
 usableEl.addEventListener("input", changeUsable);
 stepWithWheel(usableEl, changeUsable);
+PHONE.addEventListener("change", () => {
+    const before = usableEl.value;
+    updateUsable();
+    if (usableEl.value !== before) {
+        releaseAll();
+        buildKeys();
+        tune.keysChanged();
+    }
+});
 
 if (await loadSounds()) {
     keysEl.classList.remove("loading");

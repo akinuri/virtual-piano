@@ -758,6 +758,13 @@ dialog::backdrop {
     }
 }
 
+/* Phones, both ways. Only the key count is left there. See main.js. */
+@media (max-width: 700px), (max-height: 450px) {
+    .usable {
+        display: none;
+    }
+}
+
 /* Phones on their side */
 @media (max-width: 900px) {
     .speed {
@@ -827,27 +834,13 @@ dialog::backdrop {
         grid-template-rows: 24px auto;
         gap: 4px 12px;
         height: auto;
-        padding: 6px 0 2px;
+        padding: 6px 0 8px;
     }
 
     .keys-controls {
-        flex-wrap: wrap;
-        gap: 4px;
         grid-area: 2 / 1 / 3 / 3;
         justify-content: space-between;
         justify-self: stretch;
-    }
-
-    .usable {
-        order: 1;
-        width: 100%;
-        height: 40px;
-        font-size: 14px;
-    }
-
-    .usable input {
-        flex: 1;
-        height: 40px;
     }
 
     #size {
