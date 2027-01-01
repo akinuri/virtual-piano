@@ -1,20 +1,23 @@
 import { isAudioRunning, loadSamples, noteOff, noteOn, onAudioStateChange, setPitchBend, setSustain, unlockAudio } from "./audio.js";
 import { connectMidi } from "./midi.js";
 import { setupScroll } from "./scroll.js";
+import { stepWithWheel } from "./slider.js";
 import { startTune } from "./tune.js";
 
 /**
- * The usual keyboard sizes, by number of keys. Keys below `usable` are drawn, but disabled.
- * @type {Record<string, { first: number, last: number, usable?: number }>}
+ * The usual keyboard sizes, by number of keys.
+ * @type {Record<string, { first: number, last: number }>}
  */
 const KEYBOARDS = {
-    37: { first: 36, last: 84, usable: 48 }, // C3 to C6, drawn as 49 so the songs fit
+    37: { first: 48, last: 84 }, // C3 to C6
     49: { first: 36, last: 84 }, // C2 to C6
     61: { first: 36, last: 96 }, // C2 to C7
     76: { first: 28, last: 103 }, // E1 to G7
     88: { first: 21, last: 108 }, // A0 to C8
 };
+const SIZES = Object.keys(KEYBOARDS);
 const DEFAULT_SIZE = "61";
+const USABLE_KEY = "virtual-piano.usable-keys";
 const SIZE_KEY = "virtual-piano.keys";
 const BLACK_WIDTH = 0.58; // of a white key
 
@@ -32,6 +35,8 @@ const CODES = [
 
 const keysEl = document.getElementById("keys");
 const sizeEl = /** @type {HTMLSelectElement} */ (document.getElementById("size"));
+const usableEl = /** @type {HTMLInputElement} */ (document.getElementById("usable"));
+const usableValueEl = document.getElementById("usable-value");
 const deviceEl = document.getElementById("device");
 const messageEl = document.getElementById("message");
 const sustainEl = document.getElementById("sustain");
@@ -44,12 +49,10 @@ const codeToMidi = new Map();
 /** What holds each note down: a computer key code, a pointer or a MIDI key. @type {Map<string, number>} */
 const held = new Map();
 
-/**
- * Draws the keys of a keyboard size, in place of the current ones.
- * @param {number} count
- */
-function buildKeys(count) {
-    const { first, last, usable = first } = KEYBOARDS[count];
+/** Draws the keys of the current keyboard size, in place of the old ones. Those outside the usable range are disabled. */
+function buildKeys() {
+    const { first, last } = KEYBOARDS[sizeEl.value];
+    const usable = KEYBOARDS[SIZES[usableEl.valueAsNumber]];
     const notes = Array.from({ length: last - first + 1 }, (_, i) => first + i);
     const whiteCount = notes.filter((midi) => midi % 12 in WHITE_NAMES).length;
     keysEl.style.setProperty("--whites", String(whiteCount));
@@ -59,6 +62,7 @@ function buildKeys(count) {
     let whites = 0;
     for (const midi of notes) {
         const offset = BLACK_OFFSETS[midi % 12];
+        const disabled = midi < usable.first || midi > usable.last;
         const el = document.createElement("div");
         el.dataset.midi = String(midi);
         if (offset === undefined) {
@@ -68,7 +72,7 @@ function buildKeys(count) {
             el.textContent = `${name}${octave}`;
             whites++;
             const code = CODES[(octave - FIRST_CODE_OCTAVE) * 7 + "CDEFGAB".indexOf(name)];
-            if (code && midi >= usable) {
+            if (code && !disabled) {
                 codeToMidi.set(code, midi);
             }
         } else {
@@ -76,7 +80,7 @@ function buildKeys(count) {
             el.style.width = `${BLACK_WIDTH / whiteCount * 100}%`;
             el.style.left = `${(whites + offset - BLACK_WIDTH / 2) / whiteCount * 100}%`;
         }
-        el.classList.toggle("disabled", midi < usable);
+        el.classList.toggle("disabled", disabled);
         keyEls.set(midi, el);
         keysEl.append(el);
     }
@@ -114,10 +118,27 @@ function releaseAll() {
     }
 }
 
-sizeEl.append(...Object.keys(KEYBOARDS).map((count) => new Option(`${count} keys`, count)));
+/** Fits the slider to the current size: its right end is all of the keys. */
+function updateUsable() {
+    const max = SIZES.indexOf(sizeEl.value);
+    const saved = SIZES.indexOf(localStorage.getItem(USABLE_KEY));
+    usableEl.max = String(max);
+    usableEl.value = String(saved === -1 ? max : Math.min(saved, max));
+    usableEl.list.replaceChildren(...SIZES.slice(0, max + 1).map((_, i) => new Option("", String(i))));
+    usableValueEl.textContent = SIZES[usableEl.valueAsNumber];
+}
+
+// The songs don't fit on 37 keys, so those are only on the slider.
+sizeEl.append(...SIZES.slice(1).map((count) => new Option(`${count} keys`, count)));
+if (localStorage.getItem(SIZE_KEY) === "37") {
+    // It used to be in the list.
+    localStorage.setItem(SIZE_KEY, "49");
+    localStorage.setItem(USABLE_KEY, "37");
+}
 const savedSize = localStorage.getItem(SIZE_KEY);
 sizeEl.value = savedSize in KEYBOARDS ? savedSize : DEFAULT_SIZE;
-buildKeys(Number(sizeEl.value));
+updateUsable();
+buildKeys();
 
 // Mouse and touch. Dragging slides across the keys.
 const activePointers = new Set();
@@ -172,7 +193,7 @@ window.addEventListener("keydown", (event) => {
     }
     const midi = event.shiftKey ? white + 1 : white;
     // E and B have no black key to their right.
-    if (event.shiftKey && !keyEls.get(midi)?.classList.contains("black")) {
+    if (event.shiftKey && !keyEls.get(midi)?.matches(".black:not(.disabled)")) {
         return;
     }
     unlockAudio();
@@ -264,12 +285,28 @@ async function loadSounds() {
 sizeEl.addEventListener("change", () => {
     localStorage.setItem(SIZE_KEY, sizeEl.value);
     releaseAll();
-    buildKeys(Number(sizeEl.value));
+    updateUsable();
+    buildKeys();
     scroll.reset();
     tune.keysChanged();
     loadSounds();
     sizeEl.blur(); // so Space plays instead of opening the list again
 });
+
+function changeUsable() {
+    if (usableEl.value === usableEl.max) {
+        localStorage.removeItem(USABLE_KEY); // all keys, also on a bigger size
+    } else {
+        localStorage.setItem(USABLE_KEY, SIZES[usableEl.valueAsNumber]);
+    }
+    releaseAll();
+    updateUsable();
+    buildKeys();
+    tune.keysChanged();
+}
+
+usableEl.addEventListener("input", changeUsable);
+stepWithWheel(usableEl, changeUsable);
 
 if (await loadSounds()) {
     keysEl.classList.remove("loading");

@@ -53,6 +53,12 @@
                 </div>
                 <span id="message" role="status"></span>
                 <div class="keys-controls">
+                    <label class="usable">
+                        <span class="usable-label">Usable keys</span>
+                        <input id="usable" type="range" aria-label="Usable keys" min="0" step="1" list="usable-ticks">
+                        <span id="usable-value"></span>
+                        <datalist id="usable-ticks"></datalist>
+                    </label>
                     <select id="size" aria-label="Keyboard size"></select>
                     <div class="octaves">
                         <button id="lower-keys" type="button" aria-label="Lower keys">

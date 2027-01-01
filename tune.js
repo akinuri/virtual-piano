@@ -2,6 +2,7 @@ import { audioDelay, playWrong, unlockAudio } from "./audio.js";
 import { createPlayer } from "./player.js";
 import { showKey, showPlayhead } from "./scroll.js";
 import { createSheet } from "./sheet.js";
+import { stepWithWheel } from "./slider.js";
 import { songs } from "./songs.js";
 
 const SONG_KEY = "virtual-piano.song";
@@ -169,18 +170,7 @@ export function startTune(keyEls) {
         songEl.blur(); // so Space plays instead of opening the list again
     });
     speedEl.addEventListener("input", updateSpeed);
-    speedEl.parentElement.addEventListener("wheel", (event) => {
-        if (event.deltaY === 0 || event.ctrlKey) {
-            return;
-        }
-        event.preventDefault();
-        if (event.deltaY < 0) {
-            speedEl.stepUp();
-        } else {
-            speedEl.stepDown();
-        }
-        updateSpeed();
-    }, { passive: false });
+    stepWithWheel(speedEl, updateSpeed);
     playEl.addEventListener("click", togglePlay);
     loopEl.addEventListener("click", () => setLoop(!player.loop));
     followEl.addEventListener("click", () => setFollow(!player.follow));

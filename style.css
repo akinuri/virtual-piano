@@ -259,7 +259,29 @@ button[aria-pressed="true"] {
 }
 
 .keys-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
     justify-self: end;
+}
+
+.usable {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color-scheme: dark;
+}
+
+.usable input {
+    width: 120px;
+    height: 28px;
+    margin: 0;
+    accent-color: var(--sounding);
+}
+
+#usable-value {
+    width: 2ch;
+    font-variant-numeric: tabular-nums;
 }
 
 #size {
@@ -443,6 +465,13 @@ button[aria-pressed="true"] {
     background: #cf4f4f;
 }
 
+/* Not enough room next to the keyboard's name. */
+@media (min-width: 701px) and (max-width: 1000px) {
+    .usable-label {
+        display: none;
+    }
+}
+
 /* Tablets and phones held upright: the controls take more rows. */
 @media (max-width: 840px) {
     .controls {
@@ -489,17 +518,30 @@ button[aria-pressed="true"] {
 
     .bezel {
         grid-template-columns: 1fr auto;
-        grid-template-rows: 44px 20px;
+        grid-template-rows: auto 20px;
         gap: 0 12px;
         height: auto;
         padding: 6px 0;
     }
 
     .keys-controls {
-        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
         grid-area: 1 / 1 / 2 / 3;
         justify-content: space-between;
         justify-self: stretch;
+    }
+
+    .usable {
+        order: 1;
+        width: 100%;
+        height: 40px;
+        font-size: 14px;
+    }
+
+    .usable input {
+        flex: 1;
+        height: 40px;
     }
 
     #size {

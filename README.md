@@ -1,6 +1,6 @@
 # Virtual Piano
 
-A piano in the browser, with 37, 49, 61, 76 or 88 keys.
+A piano in the browser, with 49, 61, 76 or 88 keys. The Usable keys slider shows which of them a smaller keyboard has, down to 37.
 
 ## Play
 
