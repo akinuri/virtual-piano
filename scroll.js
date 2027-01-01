@@ -34,7 +34,7 @@ export function setupScroll(keyEls) {
 
     for (const [button, direction] of /** @type {const} */ ([[lowerEl, -1], [higherEl, 1]])) {
         button.addEventListener("click", () => {
-            keysEl.scrollBy({ left: direction * 7 * keyEls.get(START_KEY).offsetWidth, behavior: "smooth" });
+            keysEl.scrollBy({ left: direction * 3.5 * keyEls.get(START_KEY).offsetWidth, behavior: "smooth" });
         });
         // Clicking doesn't take focus, so Space keeps meaning play / pause.
         button.addEventListener("mousedown", (event) => event.preventDefault());
