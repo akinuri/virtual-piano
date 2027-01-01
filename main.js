@@ -73,7 +73,10 @@ function buildKeys() {
             el.className = "key white";
             const name = WHITE_NAMES[midi % 12];
             const octave = Math.floor(midi / 12) - 1;
-            el.textContent = `${name}${octave}`;
+            const label = document.createElement("span");
+            label.textContent = `${name}${octave}`;
+            label.classList.toggle("middle-c", midi === MIDDLE_C);
+            el.append(label);
             whites++;
             const code = CODES[(octave - FIRST_CODE_OCTAVE) * 7 + "CDEFGAB".indexOf(name)];
             if (code && !disabled) {
@@ -85,7 +88,6 @@ function buildKeys() {
             el.style.left = `${(whites + offset - BLACK_WIDTH / 2) / whiteCount * 100}%`;
         }
         el.classList.toggle("disabled", disabled);
-        el.classList.toggle("middle-c", midi === MIDDLE_C);
         keyEls.set(midi, el);
         keysEl.append(el);
     }

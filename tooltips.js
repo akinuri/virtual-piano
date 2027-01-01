@@ -86,6 +86,7 @@ export function setupTooltips() {
     window.tippy.delegate("#keys", {
         ...options,
         target: ".middle-c",
+        delay: [2000, 0], // not while just playing
         touch: false, // holding a key plays a long note
         content: "Middle C, near the middle of a full piano",
     });
