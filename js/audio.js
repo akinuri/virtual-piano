@@ -11,13 +11,13 @@ const ctx = new AudioContext({ latencyHint: "interactive" });
 const output = new DynamicsCompressorNode(ctx, { threshold: -12, ratio: 8, attack: 0.002 });
 output.connect(ctx.destination);
 
-/** Measure what the song and the user play. The sound goes through them unchanged. */
+const ANALYSIS = { fftSize: 16384, smoothingTimeConstant: 0.5 };
+/** Measure the sound of the song, of the keys the user holds, and of those that still ring after their release. */
 export const analysers = {
-    song: new AnalyserNode(ctx, { fftSize: 16384, smoothingTimeConstant: 0.5 }),
-    user: new AnalyserNode(ctx, { fftSize: 16384, smoothingTimeConstant: 0.5 }),
+    song: new AnalyserNode(ctx, ANALYSIS),
+    user: new AnalyserNode(ctx, ANALYSIS),
+    ringing: new AnalyserNode(ctx, ANALYSIS),
 };
-analysers.song.connect(output);
-analysers.user.connect(output);
 
 // Shifts the pitch of every note the user holds.
 const bend = new ConstantSourceNode(ctx, { offset: 0 });
@@ -137,7 +137,8 @@ function startVoice(midi, velocity, when, analyser) {
     const { buffer, start } = samples.get(root);
     const source = new AudioBufferSourceNode(ctx, { buffer, playbackRate: 2 ** ((midi - root) / 12) });
     const gain = new GainNode(ctx, { gain: velocity ** 1.5 });
-    source.connect(gain).connect(analyser);
+    source.connect(gain).connect(output);
+    gain.connect(analyser);
     source.start(when, start);
     return { source, gain };
 }
@@ -175,6 +176,8 @@ export function noteOff(midi) {
         return;
     }
     voices.delete(midi);
+    voice.gain.disconnect(analysers.user);
+    voice.gain.connect(analysers.ringing);
     // It fades evenly, and after 4 times the release almost nothing is left.
     endVoice(voice, ctx.currentTime, sustain ? SUSTAIN_RELEASE : Math.max(RELEASE, ring / 4));
 }

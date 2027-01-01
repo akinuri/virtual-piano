@@ -11,6 +11,7 @@ const PEAK_RANGE = 30; // dB below the loudest peak
 const PEAK_PROMINENCE = 12; // dB above the valleys around it
 const LABEL_TIME = 200; // ms between new numbers at a peak, or they are unreadable
 const NARROW_KEY = 32; // px. Below this the numbers on the keys are turned
+const FADE_IN = 300; // ms until a released key shows up in its own measurement
 const FONT = "11px system-ui, sans-serif";
 
 const caseEl = document.querySelector(".case");
@@ -21,10 +22,11 @@ const ctx = canvas.getContext("2d");
 
 const style = getComputedStyle(document.documentElement);
 const sounds = [
+    { analyser: analysers.ringing, color: "#9a9da6" },
     { analyser: analysers.song, color: style.getPropertyValue("--sounding") },
     { analyser: analysers.user, color: style.getPropertyValue("--pressed") },
 ].map((sound) => ({ ...sound, bins: new Float32Array(sound.analyser.frequencyBinCount) }));
-const [song, user] = sounds;
+const [ringing, song, user] = sounds;
 const binHz = analysers.song.context.sampleRate / analysers.song.fftSize;
 
 /** @param {number} midi */
@@ -84,6 +86,8 @@ export function setupSpectrum(keyEls) {
     /** The position in the bins at each pixel, left to right. @type {number[]} */
     let positions = [];
     let drawn = false;
+    /** When each key was last held. Only those that may still ring. @type {Map<HTMLElement, number>} */
+    const lastHeld = new Map();
     /** The numbers at the peaks, by colour and nearest key. @type {Map<string, { hz: string, cents: string, time: number }>} */
     const readings = new Map();
     let frame = 0;
@@ -105,6 +109,7 @@ export function setupSpectrum(keyEls) {
         canvas.height = Math.round(height * ratio);
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
+        lastHeld.clear();
         // What each key should sound like
         for (const [midi, el] of keyEls) {
             el.dataset.hz = formatHz(toHz(midi));
@@ -133,6 +138,22 @@ export function setupSpectrum(keyEls) {
     }
 
     /**
+     * Whether a released key can still be seen in the graph.
+     * @param {HTMLElement} el
+     */
+    function isRinging(el) {
+        if (!lastHeld.has(el)) {
+            return false;
+        }
+        const rings = performance.now() - lastHeld.get(el) < FADE_IN
+            || dbAt(ringing.bins, toHz(Number(el.dataset.midi)) / binHz) > MIN_DB;
+        if (!rings) {
+            lastHeld.delete(el);
+        }
+        return rings;
+    }
+
+    /**
      * A line at what each playing key should sound like.
      * @param {HTMLElement[]} playing
      */
@@ -143,7 +164,8 @@ export function setupSpectrum(keyEls) {
             const text = `${el.dataset.hz} Hz`;
             const half = ctx.measureText(text).width / 2;
             const textX = Math.min(width - half, Math.max(half, x));
-            ctx.fillStyle = el.classList.contains("pressed") ? user.color : song.color;
+            const { color } = el.matches(".pressed") ? user : el.matches(".sounding") ? song : ringing;
+            ctx.fillStyle = color;
             ctx.globalAlpha = 0.6;
             ctx.fillRect(x - 0.5, TOP - 4, 1, height - TOP + 4);
             ctx.globalAlpha = 1;
@@ -209,7 +231,12 @@ export function setupSpectrum(keyEls) {
             analyser.getFloatFrequencyData(bins);
             return bins.subarray(Math.floor(positions[0]), Math.ceil(positions.at(-1))).some((db) => db > MIN_DB);
         });
-        const playing = [...keyEls.values()].filter((el) => el.matches(".pressed, .sounding"));
+        const playing = [...keyEls.values()].filter((el) => {
+            if (el.matches(".pressed")) {
+                lastHeld.set(el, performance.now());
+            }
+            return el.matches(".pressed, .sounding") || isRinging(el);
+        });
         if (active.length === 0 && playing.length === 0 && !drawn) {
             return;
         }
@@ -243,7 +270,7 @@ export function setupSpectrum(keyEls) {
                 continue;
             }
             labels.push({ x: labelX, y: labelY, half });
-            ctx.fillStyle = "#e4e6ea";
+            ctx.fillStyle = color === ringing.color ? color : "#e4e6ea";
             ctx.fillText(reading.hz, labelX, labelY);
             ctx.globalAlpha = 0.65;
             ctx.fillText(reading.cents, labelX, labelY + 13);
