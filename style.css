@@ -77,6 +77,16 @@ button {
     -webkit-user-select: none;
 }
 
+@media (hover: hover) {
+    button:enabled:hover:not([aria-pressed="true"]) {
+        background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+
+    #play:enabled:hover {
+        background: color-mix(in srgb, var(--accent) 85%, var(--ink));
+    }
+}
+
 button:disabled {
     opacity: 0.4;
 }
