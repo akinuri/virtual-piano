@@ -88,6 +88,7 @@ export function setupTooltips() {
         target: ".middle-c",
         delay: [2000, 0], // not while just playing
         touch: false, // holding a key plays a long note
+        onShow: (instance) => instance.reference.isConnected, // the keys may be replaced during the delay
         content: "Middle C, near the middle of a full piano",
     });
 }
