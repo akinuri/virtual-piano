@@ -102,6 +102,9 @@ export function createSheet(container, abc) {
         notes,
         stops,
         duration,
+        staves: drawing.lines[0].staff,
+        meter: drawing.getMeterFraction(),
+        bpm: drawing.getBpm(),
 
         /**
          * @param {number} time

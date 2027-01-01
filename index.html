@@ -38,10 +38,27 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/><path class="sun outline" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
                 </button>
             </div>
-            <div class="card">
-                <div id="sheet-scroll">
-                    <div id="sheet"><div id="drawing"></div></div>
+            <div id="sheet-row">
+                <div id="sheet-card" class="card">
+                    <div id="sheet-scroll">
+                        <div id="sheet"><div id="drawing"></div></div>
+                    </div>
+                    <button id="help" class="small" type="button" aria-label="What the symbols mean" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="outline" d="M8 8.5a4 4 0 1 1 6.2 3.3c-1.4 1-2.2 1.7-2.2 3.2M12 19.5v.01"/></svg>
+                    </button>
                 </div>
+                <dialog id="dictionary" aria-labelledby="dictionary-title" tabindex="-1">
+                    <header>
+                        <h2 id="dictionary-title">On this sheet</h2>
+                        <button id="resize-dictionary" class="small" type="button" aria-label="Maximize">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="maximize outline" d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/><path class="restore outline" d="M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7"/></svg>
+                        </button>
+                        <button id="close-dictionary" class="small" type="button" aria-label="Close">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="outline" d="M6 6l12 12M18 6L6 18"/></svg>
+                        </button>
+                    </header>
+                    <dl></dl>
+                </dialog>
             </div>
         </section>
         <div class="case">

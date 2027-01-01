@@ -1,4 +1,5 @@
 import { audioDelay, playWrong, unlockAudio } from "./audio.js";
+import { fillDictionary } from "./dictionary.js";
 import { createPlayer } from "./player.js";
 import { showKey, showPlayhead } from "./scroll.js";
 import { createSheet } from "./sheet.js";
@@ -135,6 +136,7 @@ export function startTune(keyEls) {
             player.toggle();
         }
         sheet = createSheet(drawingEl, song.abc);
+        fillDictionary(sheet);
         player = createPlayer(sheet.notes, sheet.duration, update, (midi) => !keyEls.get(midi).classList.contains("disabled"));
         setSection(null);
         setLoop(loopEl.getAttribute("aria-pressed") === "true");
@@ -176,7 +178,7 @@ export function startTune(keyEls) {
     followEl.addEventListener("click", () => setFollow(!player.follow));
     window.addEventListener("keydown", (event) => {
         // A focused button or list handles Space itself.
-        if (event.code !== "Space" || event.target.matches?.("button, select")) {
+        if (event.code !== "Space" || event.target.matches?.("button, select, :modal")) {
             return;
         }
         event.preventDefault();
@@ -297,7 +299,7 @@ export function startTune(keyEls) {
         }
     });
     window.addEventListener("keydown", (event) => {
-        if (event.code === "Escape" && section) {
+        if (event.code === "Escape" && section && !document.querySelector(":modal")) {
             drag = null;
             setSection(null);
         }
