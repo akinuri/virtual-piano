@@ -180,6 +180,8 @@ keysEl.addEventListener("pointermove", (event) => {
     }
 });
 keysEl.addEventListener("lostpointercapture", endPointer);
+// A long touch holds the key, instead of selecting text, vibrating or opening a menu.
+keysEl.addEventListener("touchstart", (event) => event.preventDefault(), { passive: false });
 // Touch only counts as an interaction once the finger lifts.
 window.addEventListener("pointerup", unlockAudio);
 
