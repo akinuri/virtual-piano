@@ -216,6 +216,95 @@ button[aria-pressed="true"] {
     font-weight: 600;
 }
 
+/* Lists in the app's own style. Browsers that can't do this yet show their native ones. */
+@supports (appearance: base-select) {
+    select,
+    ::picker(select) {
+        appearance: base-select;
+    }
+
+    select {
+        align-items: center;
+        white-space: nowrap;
+    }
+
+    /* As wide as the longest option, so nothing moves when another is picked */
+    #song {
+        width: 280px;
+        padding: 0 12px;
+    }
+
+    #size {
+        width: 6.2em;
+        padding: 0 0.7em;
+    }
+
+    select:hover {
+        background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+
+    /* The arrow */
+    select::picker-icon {
+        flex: none;
+        width: 7px;
+        height: 7px;
+        margin: -4px 2px 0 auto;
+        border: solid currentColor;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+        content: "";
+    }
+
+    ::picker(select) {
+        position-try-order: normal; /* down, unless it doesn't fit */
+        margin: 6px 0;
+        padding: 6px;
+        border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+        border-radius: 10px;
+        background: var(--panel);
+        box-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
+        color: var(--ink);
+    }
+
+    @media (max-height: 450px) {
+        ::picker(select) {
+            position-try-order: most-block-size; /* where there's more room */
+        }
+    }
+
+    #size::picker(select) {
+        background: #26272b;
+        color: #e4e6ea;
+    }
+
+    option {
+        min-height: 36px;
+        padding: 0 10px;
+        border-radius: 6px;
+        outline: none;
+        font-size: 15px;
+        font-weight: 400;
+    }
+
+    option::checkmark {
+        display: none;
+    }
+
+    option:checked {
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+        color: var(--accent);
+    }
+
+    #size option:checked {
+        background: color-mix(in srgb, var(--sounding) 18%, transparent);
+        color: var(--sounding);
+    }
+
+    option:is(:hover, :focus-visible):not(:checked) {
+        background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+}
+
 #sheet-row {
     position: relative;
     container-type: inline-size;

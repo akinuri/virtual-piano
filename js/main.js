@@ -191,6 +191,19 @@ keysEl.addEventListener("touchstart", (event) => event.preventDefault(), { passi
 // Touch only counts as an interaction once the finger lifts.
 window.addEventListener("pointerup", unlockAudio);
 
+// Keys pressed in an open list are only for the list.
+document.addEventListener("keydown", (event) => {
+    if (event.target.matches("option")) {
+        event.stopPropagation();
+    }
+});
+// A list that closes gives up the focus, so Space plays instead of opening it again.
+document.addEventListener("focusin", (event) => {
+    if (event.target.matches("select") && event.relatedTarget?.matches("option")) {
+        event.target.blur();
+    }
+});
+
 // Computer keyboard.
 window.addEventListener("keydown", (event) => {
     const white = codeToMidi.get(event.code);
