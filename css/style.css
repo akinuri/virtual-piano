@@ -43,6 +43,8 @@ body {
     background: var(--page);
     color: var(--text);
     font: 15px/1.4 system-ui, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 main {
@@ -81,8 +83,6 @@ button {
     background: transparent;
     color: inherit;
     font: inherit;
-    user-select: none;
-    -webkit-user-select: none;
 }
 
 @media (hover: hover) {
@@ -162,8 +162,6 @@ button[aria-pressed="true"] {
     gap: 8px;
     height: 40px;
     padding: 0 8px;
-    user-select: none;
-    -webkit-user-select: none;
 }
 
 .speed input {
@@ -273,6 +271,8 @@ dialog {
     border-radius: 12px;
     outline: none;
     overflow: visible; /* for the tooltips */
+    user-select: none; /* browsers turn it back on in popups */
+    -webkit-user-select: none;
     background: var(--panel);
     box-shadow: var(--shadow);
     color: var(--ink);
@@ -447,8 +447,6 @@ dialog::backdrop {
     aspect-ratio: 1430 / 221; /* the same for every song, so the piano never moves */
     cursor: pointer;
     touch-action: pan-y;
-    user-select: none;
-    -webkit-user-select: none;
 }
 
 #sheet .sounding {
@@ -670,8 +668,6 @@ dialog::backdrop {
     min-height: 140px;
     width: 100%;
     touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
     transition: opacity 0.2s;
 }
 
