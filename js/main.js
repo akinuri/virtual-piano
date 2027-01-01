@@ -20,6 +20,7 @@ const KEYBOARDS = {
 const SIZES = Object.keys(KEYBOARDS);
 const DEFAULT_SIZE = "61";
 const USABLE_KEY = "virtual-piano.usable-keys";
+const RING_SECONDS = [0, 0.5, 1, 1.5, 2, 3, 4, 6, 10]; // the steps of the sustain slider, finer where it's easier to hear
 const RING_KEY = "virtual-piano.sustain";
 const SIZE_KEY = "virtual-piano.keys";
 const PHONE = matchMedia("(max-width: 700px), (max-height: 450px)"); // the same as in style.css
@@ -335,16 +336,20 @@ function changeUsable() {
 usableEl.addEventListener("input", changeUsable);
 stepWithWheel(usableEl, changeUsable);
 
-/** Applies the slider, which also keeps the value in range. */
 function updateRing() {
-    setRing(ringEl.valueAsNumber);
-    ringValueEl.textContent = ringEl.valueAsNumber === 0 ? "Off" : `${ringEl.value} s`;
-    localStorage.setItem(RING_KEY, ringEl.value);
+    const seconds = RING_SECONDS[ringEl.valueAsNumber];
+    const text = seconds === 0 ? "Off" : `${seconds} s`;
+    setRing(seconds);
+    ringValueEl.textContent = text;
+    ringEl.setAttribute("aria-valuetext", text);
+    localStorage.setItem(RING_KEY, String(seconds));
 }
 
 ringEl.addEventListener("input", updateRing);
 stepWithWheel(ringEl, updateRing);
-ringEl.value = localStorage.getItem(RING_KEY) ?? "0";
+const savedRing = Number(localStorage.getItem(RING_KEY));
+// The first step that is at least as long as the saved one.
+ringEl.value = String(RING_SECONDS.findIndex((seconds) => seconds >= savedRing));
 updateRing();
 
 PHONE.addEventListener("change", () => {
